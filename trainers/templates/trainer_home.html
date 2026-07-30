@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-header-row">
+    <h1 class="page-title">Fitness Trainers</h1>
+    {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'trainer-create' %}" class="btn btn-primary">Add Trainer</a>
+    {% endif %}
+</div>
+
+{% if trainers %}
+    <div class="list-container">
+    {% for trainer in trainers %}
+        <div class="row-card" style="border-left-color: var(--accent-teal);">
+            <div class="row-card-content">
+                <div class="row-card-avatar">
+                    {% if trainer.profile_photo %}
+                        <img src="{{ trainer.profile_photo.url }}" alt="{{ trainer.trainer_name }}">
+                    {% else %}
+                        👤
+                    {% endif %}
+                </div>
+                <div class="row-card-main">
+                    <div class="row-card-header">
+                        <h3 class="row-card-title">
+                            <a href="{% url 'trainer-detail' trainer.pk %}">{{ trainer.trainer_name }}</a>
+                        </h3>
+                        <span class="item-badge badge-primary">{{ trainer.experience }} Years Exp</span>
+                        <span class="item-badge {% if trainer.trainer_type == 'Personal' %}badge-cyan{% else %}badge-secondary{% endif %}" style="margin-left: 6px; font-size: 11px;">{{ trainer.get_trainer_type_display }}</span>
+                    </div>
+                    <div class="item-meta-info" style="margin: 0; font-size: 14px;">
+                        <strong>Specialization:</strong> {{ trainer.specialization }} | <strong>Qualification:</strong> {{ trainer.qualification }}
+                    </div>
+                </div>
+            </div>
+            {% if user.is_authenticated and user.is_staff %}
+                <div class="row-card-actions">
+                    <a href="{% url 'trainer-update' trainer.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;">Edit</a>
+                    <a href="{% url 'trainer-delete' trainer.pk %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;">Delete</a>
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="module-card" style="text-align: center; padding: 40px;">
+        <p>No fitness trainers found.</p>
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'trainer-create' %}" class="btn btn-primary" style="align-self: center;">Add First Trainer</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

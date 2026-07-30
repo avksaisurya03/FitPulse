@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-header-row">
+    <h1 class="page-title">Workout Categories</h1>
+    {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'workout-create' %}" class="btn btn-primary">Add Category</a>
+    {% endif %}
+</div>
+
+{% if categories %}
+    <div class="list-container">
+    {% for category in categories %}
+        <div class="row-card-container" style="margin-bottom: 16px; width: 100%;">
+            <div class="row-card" onclick="toggleExercises(this.dataset.categoryId)" data-category-id="{{ category.id }}" style="border-left-color: var(--accent-blue); cursor: pointer; margin-bottom: 0; display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box;">
+                <div class="row-card-content" style="flex: 1; display: flex; align-items: center;">
+                    <div class="row-card-avatar" style="flex-shrink: 0; margin-right: 16px;">🏋️</div>
+                    <div class="row-card-main">
+                        <div class="row-card-header" style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
+                            <h3 class="row-card-title" style="margin: 0; font-size: 18px; font-weight: bold; color: var(--color-navbar);">
+                                <a href="{% url 'workout-detail' category.pk %}" onclick="event.stopPropagation();" style="text-decoration: none; color: inherit;">{{ category.name }}</a>
+                            </h3>
+                            <span class="item-badge badge-cyan">{{ category.duration }} Hours</span>
+                        </div>
+                        <div class="item-desc" style="margin: 0; color: var(--text-muted); font-size: 14px;">
+                            {{ category.description }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 15px; margin-left: 20px;">
+                    <!-- Dropdown Toggle Arrow -->
+                    <div id="arrow-{{ category.id }}" style="font-size: 14px; color: var(--text-muted); font-weight: bold; transition: transform 0.2s ease;">
+                        ▼
+                    </div>
+                    
+                    {% if user.is_authenticated and user.is_staff %}
+                        <div class="row-card-actions" onclick="event.stopPropagation();" style="display: flex; gap: 8px;">
+                            <a href="{% url 'workout-update' category.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;">Edit</a>
+                            <a href="{% url 'workout-delete' category.pk %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;">Delete</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Dynamic Exercises Section -->
+            <div id="exercises-{{ category.id }}" style="display: none; padding: 20px; background-color: var(--card-bg-gray); border: 1px solid var(--card-border); border-top: none; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; animation: slideDown 0.2s ease-out; box-sizing: border-box;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h4 style="margin: 0; color: var(--color-primary); font-size: 13px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px;">Related Exercises & Modules</h4>
+                    {% if user.is_authenticated and user.is_staff %}
+                        <a href="{% url 'exercise-create' category.id %}" class="btn btn-primary" style="padding: 4px 8px; font-size: 11px;">+ Add Exercise</a>
+                    {% endif %}
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                    {% for exercise in category.exercises.all %}
+                        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); display: flex; flex-direction: column; justify-content: space-between;">
+                            <div>
+                                <h5 style="margin: 0 0 6px 0; color: var(--color-navbar); font-size: 15px; font-weight: 700;">{{ exercise.name }}</h5>
+                                <p style="margin: 0 0 10px 0; color: var(--text-muted); font-size: 13px; line-height: 1.4;">{{ exercise.description }}</p>
+                            </div>
+                            {% if user.is_authenticated and user.is_staff %}
+                                <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--card-border); padding-top: 8px; margin-top: 8px;">
+                                    <a href="{% url 'exercise-delete' exercise.id %}" class="btn btn-danger" style="padding: 2px 6px; font-size: 10px;">Remove</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <p style="color: var(--text-muted); font-style: italic; font-size: 13.5px; margin: 0;">No specific exercises added to this workout program yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="module-card" style="text-align: center; padding: 40px;">
+        <p>No workout categories found.</p>
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'workout-create' %}" class="btn btn-primary" style="align-self: center;">Create First Category</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<script>
+function toggleExercises(id) {
+    const el = document.getElementById('exercises-' + id);
+    const arrow = document.getElementById('arrow-' + id);
+    if (el.style.display === 'none') {
+        el.style.display = 'block';
+        arrow.textContent = '▲';
+        arrow.style.color = 'var(--color-primary)';
+    } else {
+        el.style.display = 'none';
+        arrow.textContent = '▼';
+        arrow.style.color = 'var(--text-muted)';
+    }
+}
+</script>
+
+<style>
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}

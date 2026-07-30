@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container" style="max-width: 500px;">
+    <h2>Confirm Member Deletion</h2>
+    
+    <div style="background-color: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: 8px; padding: 20px; margin-bottom: 24px; color: #ffffff;">
+        <p style="margin-top: 0; font-weight: 700; font-size: 16px;">⚠️ Warning: Permanent Action</p>
+        <p style="margin-bottom: 0; font-size: 14px; line-height: 1.5; color: #cbd5e1;">
+            Are you sure you want to delete the member profile for <strong>{{ member.user.first_name|default:member.user.username }}</strong>?
+            This will permanently remove their member record, login user account, memberships, and payment history from the database.
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger" style="flex: 1; padding: 12px;">Yes, Delete Permanently</button>
+            <a href="{% url 'admin-member-detail' member.id %}" class="btn btn-secondary" style="padding: 12px 20px;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

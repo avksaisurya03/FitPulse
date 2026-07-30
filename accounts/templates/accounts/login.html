@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container login-portal-container" id="login-portal" style="transition: all 0.3s ease; border-top: 5px solid var(--color-navbar); max-width: 450px; margin: 50px auto;">
+    <!-- Icon and Title -->
+    <div style="text-align: center; margin-bottom: 20px;">
+        <span style="font-size: 48px; display: block; margin-bottom: 10px;">👤</span>
+        <h2 style="margin: 0; font-size: 24px; color: var(--color-navbar); font-weight: 800;">Login to FitPulse</h2>
+        <p style="color: var(--text-muted); font-size: 13.5px; margin-top: 6px;">Enter your credentials to access your dashboard</p>
+    </div>
+    
+    <form id="login-form" method="post" action="{% url 'login' %}">
+        {% csrf_token %}
+        <p>
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" required placeholder="Enter username">
+        </p>
+        <p>
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" required placeholder="Enter password">
+        </p>
+        
+        <div class="form-actions">
+            <button type="submit" id="login-submit-btn" class="btn btn-primary" style="flex: 1; padding: 12px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; background-color: var(--color-primary);">Login</button>
+        </div>
+    </form>
+    
+    <p id="portal-register-prompt" style="margin-top: 20px; text-align: center; font-size: 14px; color: var(--text-muted);">
+        Don't have an account? <a href="{% url 'register' %}" style="color: var(--color-primary); text-decoration: none; font-weight: 600;">Register here</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1 class="page-title">Member Details: {{ member.user.first_name|default:member.user.username }}</h1>
+    <div style="display: flex; gap: 10px;">
+        <a href="{% url 'admin-members' %}" class="btn btn-secondary">Back to List</a>
+        <a href="{% url 'admin-member-delete' member.id %}" class="btn btn-danger">Delete Member</a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+    <!-- Profile summary card -->
+    <div class="module-card" style="width: 100%; box-sizing: border-box; align-items: center; text-align: center;">
+        {% if member.profile_photo %}
+            <img src="{{ member.profile_photo.url }}" alt="{{ member.user.username }}" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid #38bdf8; margin-bottom: 20px;">
+        {% else %}
+            <div style="width: 150px; height: 150px; border-radius: 50%; background-color: #0f172a; display: flex; align-items: center; justify-content: center; font-size: 72px; border: 3px solid #38bdf8; margin-bottom: 20px;">👤</div>
+        {% endif %}
+        
+        <h3 style="margin: 0 0 6px 0; font-size: 24px;">{{ member.user.first_name }}</h3>
+        <p style="margin: 0 0 16px 0; color: #94a3b8;">@{{ member.user.username }}</p>
+        
+        <div style="text-align: left; width: 100%; border-top: 1px solid var(--card-border); padding-top: 16px; font-size: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <span>📧 <strong>Email:</strong> {{ member.user.email }}</span>
+            <span>📞 <strong>Phone:</strong> {{ member.phone }}</span>
+            <span>🎂 <strong>Date of Birth:</strong> {{ member.date_of_birth|default:"N/A" }}</span>
+            <span>⚧ <strong>Gender:</strong> {{ member.gender|default:"N/A" }}</span>
+            <span>📅 <strong>Join Date:</strong> {{ member.join_date }}</span>
+            <span>📄 <strong>Health Cert:</strong> 
+                {% if member.health_certificate %}
+                    <a href="{{ member.health_certificate.url }}" target="_blank" style="color: var(--color-primary); font-weight: bold; text-decoration: none;">View Certificate</a>
+                {% else %}
+                    <span style="color: var(--accent-red); font-weight: bold;">⚠️ Not Uploaded</span>
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Subscriptions & Payments details -->
+    <div style="display: flex; flex-direction: column; gap: 30px;">
+        <!-- Active Subscription plan details -->
+        <div class="form-container" style="max-width: 100%; margin: 0; padding: 24px;">
+            <h3 style="color: #38bdf8; margin-top: 0; margin-bottom: 16px; font-size: 18px; border-bottom: 1px solid #334155; padding-bottom: 8px;">Active Fitness Program</h3>
+            {% with active_sub=memberships.first %}
+                {% if active_sub and active_sub.status == 'Active' %}
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <h4 style="margin: 0 0 4px 0; color: #ffffff; font-size: 16px;">{{ active_sub.fitness_plan.plan_name }}</h4>
+                            <span class="item-badge badge-primary">{{ active_sub.fitness_plan.plan_type }}</span>
+                            <p style="color: #cbd5e1; font-size: 13px; line-height: 1.4; margin-top: 10px;">{{ active_sub.fitness_plan.description }}</p>
+                        </div>
+                        <div style="font-size: 14px; display: flex; flex-direction: column; gap: 8px; border-left: 1px solid #334155; padding-left: 20px;">
+                            <span>⏱️ <strong>Schedule:</strong> {{ active_sub.batch.batch_name|default:"N/A" }} ({{ active_sub.batch.timing|default:"N/A" }})</span>
+                            <span>🤝 <strong>Trainer:</strong> {{ active_sub.trainer.trainer_name|default:"N/A" }}</span>
+                            <span>💰 <strong>Cost Paid:</strong> ₹{{ active_sub.fee }}</span>
+                            <span>📅 <strong>Start Date:</strong> {{ active_sub.start_date }}</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <p style="color: #94a3b8; margin: 0;">This member is not enrolled in any active plan.</p>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <!-- Payment History logs -->
+        <div class="form-container" style="max-width: 100%; margin: 0; padding: 24px;">
+            <h3 style="color: #38bdf8; margin-top: 0; margin-bottom: 16px; font-size: 18px; border-bottom: 1px solid #334155; padding-bottom: 8px;">Payment logs</h3>
+            {% if payments %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #334155;">
+                                <th style="padding: 8px; color: #94a3b8;">Date</th>
+                                <th style="padding: 8px; color: #94a3b8;">Fitness Plan</th>
+                                <th style="padding: 8px; color: #94a3b8;">Amount</th>
+                                <th style="padding: 8px; color: #94a3b8;">Method</th>
+                                <th style="padding: 8px; color: #94a3b8;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                                <tr style="border-bottom: 1px solid #334155;">
+                                    <td style="padding: 8px;">{{ payment.payment_date|date:"M d, Y" }}</td>
+                                    <td style="padding: 8px; color: #38bdf8; font-weight: 600;">{{ payment.membership.fitness_plan.plan_name }}</td>
+                                    <td style="padding: 8px; font-weight: 600; color: #10b981;">₹{{ payment.amount }}</td>
+                                    <td style="padding: 8px;"><span class="item-badge badge-cyan" style="font-size: 10px;">{{ payment.payment_method }}</span></td>
+                                    <td style="padding: 8px;"><span class="item-badge" style="background-color: #10b981; color: #ffffff; font-size: 10px;">{{ payment.payment_status }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: #94a3b8; margin: 0;">No payments recorded for this member.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

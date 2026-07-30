@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Delete Fitness Trainer</h2>
+    <p style="margin: 20px 0; text-align: center; color: var(--text-muted); font-size: 16px;">
+        Are you sure you want to delete trainer <strong>{{ object.trainer_name }}</strong>?<br>
+        <span style="color: var(--color-danger); font-weight: 600;">This action cannot be undone.</span>
+    </p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger" style="flex: 1;">Delete</button>
+            <a href="{% url 'trainer-home' %}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container" style="max-width: 700px;">
+    <h2>Join FitPulse</h2>
+    
+    {% if user_form.errors or member_form.errors %}
+    <div class="message-item message-error" style="padding: 12px; border-radius: 6px; margin-bottom: 18px; font-weight: 600; color: #ffffff; background-color: #ef4444;">
+        Please correct the errors below.
+    </div>
+    {% endif %}
+
+    <form id="register-form" method="post" action="{% url 'register' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <h3 style="color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-bottom: 16px; font-size: 18px;">Account Information</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <p>
+                <label for="id_username">Username *</label>
+                {{ user_form.username }}
+                {% if user_form.username.errors %}
+                    <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ user_form.username.errors.0 }}</span>
+                {% endif %}
+            </p>
+            <p>
+                <label for="id_first_name">First Name</label>
+                {{ user_form.first_name }}
+                {% if user_form.first_name.errors %}
+                    <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ user_form.first_name.errors.0 }}</span>
+                {% endif %}
+            </p>
+        </div>
+        <p>
+            <label for="id_email">Email Address *</label>
+            {{ user_form.email }}
+            {% if user_form.email.errors %}
+                <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ user_form.email.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <p>
+                <label for="id_password">Password *</label>
+                {{ user_form.password }}
+                {% if user_form.password.errors %}
+                    <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ user_form.password.errors.0 }}</span>
+                {% endif %}
+            </p>
+            <p>
+                <label for="id_confirm_password">Confirm Password *</label>
+                {{ user_form.confirm_password }}
+                {% if user_form.confirm_password.errors %}
+                    <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ user_form.confirm_password.errors.0 }}</span>
+                {% endif %}
+            </p>
+        </div>
+
+        <h3 style="color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 8px; margin-top: 24px; margin-bottom: 16px; font-size: 18px;">Member Profile</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <p>
+                <label for="id_phone">Phone Number *</label>
+                {{ member_form.phone }}
+                {% if member_form.phone.errors %}
+                    <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ member_form.phone.errors.0 }}</span>
+                {% endif %}
+            </p>
+            <p>
+                <label for="id_date_of_birth">Date of Birth</label>
+                {{ member_form.date_of_birth }}
+                {% if member_form.date_of_birth.errors %}
+                    <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ member_form.date_of_birth.errors.0 }}</span>
+                {% endif %}
+            </p>
+        </div>
+        <p>
+            <label for="id_gender">Gender</label>
+            {{ member_form.gender }}
+            {% if member_form.gender.errors %}
+                <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ member_form.gender.errors.0 }}</span>
+            {% endif %}
+        </p>
+        <p>
+            <label for="id_profile_photo">Profile Photo</label>
+            {{ member_form.profile_photo }}
+            {% if member_form.profile_photo.errors %}
+                <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ member_form.profile_photo.errors.0 }}</span>
+            {% endif %}
+        </p>
+        
+        <div class="form-actions" style="margin-top: 30px;">
+            <button type="submit" class="btn btn-primary" style="flex: 1; padding: 12px;">Create Account</button>
+        </div>
+    </form>
+    
+    <p style="margin-top: 20px; text-align: center; font-size: 14px; color: #94a3b8;">
+        Already have an account? <a href="{% url 'login' %}" style="color: #38bdf8; text-decoration: none; font-weight: 600;">Login here</a>
+    </p>
+</div>
+{% endblock %}

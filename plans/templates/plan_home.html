@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-header-row">
+    <h1 class="page-title">Fitness Plans</h1>
+    {% if user.is_authenticated and user.is_staff %}
+        <a href="{% url 'plan-create' %}" class="btn btn-primary">Create Plan</a>
+    {% endif %}
+</div>
+
+{% if plans %}
+    <div class="list-container">
+    {% for plan in plans %}
+        <div class="row-card" style="border-left-color: var(--color-primary);">
+            <div class="row-card-content">
+                <div class="row-card-avatar">
+                    {% if plan.plan_image %}
+                        <img src="{{ plan.plan_image.url }}" alt="{{ plan.plan_name }}">
+                    {% else %}
+                        📋
+                    {% endif %}
+                </div>
+                <div class="row-card-main">
+                    <div class="row-card-header">
+                        <h3 class="row-card-title">
+                            <a href="{% url 'plan-detail' plan.pk %}">{{ plan.plan_name }}</a>
+                        </h3>
+                        <span class="item-badge {% if plan.plan_type == 'Premium' %}badge-primary{% else %}badge-cyan{% endif %}">{{ plan.plan_type }}</span>
+                        <span style="font-weight: bold; color: var(--text-muted); font-size: 13.5px; margin-left: 10px;">
+                            ⏱️ {{ plan.calculated_months }} Months &bull; 💰 ₹{{ plan.fee }}
+                        </span>
+                    </div>
+                    <div class="item-desc" style="margin: 0 0 8px 0; color: var(--text-muted); font-size: 13.5px;">
+                        {{ plan.description }}
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-main);">
+                        <strong>Workouts:</strong> 
+                        {% for cat in plan.workout_categories.all %}
+                            {{ cat.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            None
+                        {% endfor %}
+                        | <strong>Trainers:</strong> 
+                        {% for trainer in plan.trainers.all %}
+                            {{ trainer.trainer_name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            None
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="row-card-actions">
+                {% if plan.pdf_brochure %}
+                    <a href="{{ plan.pdf_brochure.url }}" target="_blank" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px; background-color: var(--accent-teal);">PDF</a>
+                {% endif %}
+                
+                {% if user.is_authenticated %}
+                    {% if not user.is_staff %}
+                        {% if plan.id in enrolled_plan_ids %}
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px; cursor: not-allowed;" disabled>Enrolled</button>
+                        {% else %}
+                            <a href="{% url 'available-batches-list' %}?plan={{ plan.id }}" class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;">Enroll Now</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'plan-update' plan.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;">Edit</a>
+                        <a href="{% url 'plan-delete' plan.pk %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;">Delete</a>
+                    {% endif %}
+                {% else %}
+                    <a href="#" onclick="showGuestModal(); return false;" class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;">Enroll Now</a>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="module-card" style="text-align: center; padding: 40px;">
+        <p>No fitness plans found.</p>
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'plan-create' %}" class="btn btn-primary" style="align-self: center;">Create First Plan</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<!-- Modal Popup for Guest users -->
+<div id="guest-enroll-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease;">
+    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 30px; max-width: 480px; width: 90%; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); text-align: center; position: relative; animation: slideUp 0.3s ease;">
+        <button onclick="closeGuestModal()" style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer;">&times;</button>
+        <span style="font-size: 48px; display: block; margin-bottom: 15px;">🏋️‍♀️</span>
+        <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 10px; font-size: 22px; font-weight: 800;">Ready to start your fitness journey?</h3>
+        <p style="color: var(--text-muted); font-size: 14.5px; line-height: 1.5; margin-bottom: 25px;">
+            Join FitPulse today! Please register an account or log in to enroll in our active training batches and classes.
+        </p>
+        <div style="display: flex; gap: 12px; justify-content: center;">
+            <a href="{% url 'login' %}?next={% url 'plan-home' %}" class="btn btn-primary" style="flex: 1; padding: 12px; font-weight: bold; text-transform: uppercase; font-size: 14px;">Log In</a>
+            <a href="{% url 'register' %}" class="btn btn-secondary" style="flex: 1; padding: 12px; font-weight: bold; text-transform: uppercase; font-size: 14px; background-color: var(--accent-teal);">Register</a>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+</style>
+
+<script>
+function showGuestModal() {
+    const modal = document.getElementById('guest-enroll-modal');
+    modal.style.display = 'flex';
+    setTimeout(() => {
+        modal.style.opacity = '1';
+    }, 10);
+}
+
+function closeGuestModal() {
+    const modal = document.getElementById('guest-enroll-modal');
+    modal.style.opacity = '0';
+    setTimeout(() => {
+        modal.style.display = 'none';
+    }, 300);
+}
+
+// Close modal if clicked outside
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('guest-enroll-modal');
+    if (event.target === modal) {
+        closeGuestModal();
+    }
+});
+</script>
+{% endblock %}

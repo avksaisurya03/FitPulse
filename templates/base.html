@@ -1,0 +1,71 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitPulse - Premium Fitness Management</title>
+    <link rel='stylesheet' href='{% static 'css/style.css' %}'>
+</head>
+<body>
+    <header class="main-header">
+        <div class="app-container nav-container">
+            <a href="/" class="logo-brand">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px; vertical-align: middle; margin-right: 6px; color: var(--color-primary); display: inline-block;">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                FitPulse<span>.</span>
+            </a>
+            <nav class="main-nav">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin-dashboard' %}" class="nav-link">Dashboard</a>
+                        <a href="{% url 'workout-home' %}" class="nav-link">Workouts</a>
+                        <a href="{% url 'trainer-home' %}" class="nav-link">Trainers</a>
+                        <a href="{% url 'plan-home' %}" class="nav-link">Plans</a>
+                        <a href="{% url 'batch-home' %}" class="nav-link">Batches</a>
+                        <a href="{% url 'admin-members' %}" class="nav-link">Members</a>
+                    {% elif user.trainer %}
+                        <a href="{% url 'trainer-dashboard' %}" class="nav-link">Dashboard</a>
+                        <a href="{% url 'workout-home' %}" class="nav-link">Workouts</a>
+                        <a href="{% url 'plan-home' %}" class="nav-link">Plans</a>
+                        <a href="{% url 'available-batches-list' %}" class="nav-link">Batches</a>
+                    {% else %}
+                        <a href="{% url 'member-dashboard' %}" class="nav-link">Dashboard</a>
+                        <a href="{% url 'workout-home' %}" class="nav-link">Workouts</a>
+                        <a href="{% url 'plan-home' %}" class="nav-link">Plans</a>
+                        <a href="{% url 'available-batches-list' %}" class="nav-link">Batches</a>
+                        <a href="{% url 'member-dashboard' %}#enrolled-batches" class="nav-link">Enrolled Batches</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="/" class="nav-link">Home</a>
+                    <a href="{% url 'workout-home' %}" class="nav-link">Workouts</a>
+                    <a href="{% url 'trainer-home' %}" class="nav-link">Trainers</a>
+                    <a href="{% url 'plan-home' %}" class="nav-link">Plans</a>
+                    <a href="{% url 'available-batches-list' %}" class="nav-link">Batches</a>
+                    <a href="{% url 'login' %}" class="nav-link">Login</a>
+                    <a href="{% url 'register' %}" class="nav-link">Register</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="app-container">
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="message-item {% if message.tags %}message-{{ message.tags }}{% else %}message-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

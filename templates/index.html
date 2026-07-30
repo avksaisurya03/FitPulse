@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-section">
+    <h1>Elevate Your Fitness Management</h1>
+    <p class="hero-subtitle">Streamline workout plans, organize expert trainers, and construct tailored fitness schedules for maximum results.</p>
+    
+    {% if not user.is_authenticated %}
+        <div style="margin-top: 24px; display: flex; justify-content: center; gap: 16px;">
+            <a href="{% url 'login' %}" class="btn btn-primary" style="padding: 12px 24px;">Login to Account</a>
+            <a href="{% url 'register' %}" class="btn btn-secondary" style="padding: 12px 24px; background-color: #334155;">Register as Member</a>
+        </div>
+    {% else %}
+        <div style="margin-top: 24px;">
+            <a href="{% url 'dashboard-redirect' %}" class="btn btn-primary" style="padding: 12px 24px;">Go to My Dashboard</a>
+        </div>
+    {% endif %}
+</section>
+
+<div class="modules-grid">
+    <!-- Card 1: Workouts -->
+    <div class="module-card" onclick="window.location.href=this.dataset.url" data-url="{% url 'workout-home' %}" style="cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; height: 100%;">
+        <div class="module-icon">🏋️‍♂️</div>
+        <h3>Workout Categories</h3>
+        <p style="margin-bottom: 20px;">Define duration-specific training categories and programs suited for different goals and experience levels.</p>
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'workout-home' %}" class="btn btn-primary" style="margin-top: auto; width: 100%; text-align: center;">Manage Workouts</a>
+        {% else %}
+            <a href="{% url 'workout-home' %}" class="btn btn-primary" style="margin-top: auto; width: 100%; text-align: center;">Explore Workouts</a>
+        {% endif %}
+    </div>
+
+    <!-- Card 2: Trainers -->
+    <div class="module-card" onclick="window.location.href=this.dataset.url" data-url="{% url 'trainer-home' %}" style="cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; height: 100%;">
+        <div class="module-icon">🤝</div>
+        <h3>Expert Trainers</h3>
+        <p style="margin-bottom: 20px;">Coordinate qualifications, experience records, specialized programs, and profile photos of your coaching staff.</p>
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'trainer-home' %}" class="btn btn-primary" style="margin-top: auto; width: 100%; text-align: center;">Manage Trainers</a>
+        {% else %}
+            <a href="{% url 'trainer-home' %}" class="btn btn-primary" style="margin-top: auto; width: 100%; text-align: center;">Meet Trainers</a>
+        {% endif %}
+    </div>
+
+    <!-- Card 3: Plans -->
+    <div class="module-card" onclick="window.location.href=this.dataset.url" data-url="{% url 'plan-home' %}" style="cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; height: 100%;">
+        <div class="module-icon">📅</div>
+        <h3>Fitness Plans</h3>
+        <p style="margin-bottom: 20px;">Bundle multiple workout configurations and select trainers into comprehensive training packages.</p>
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'plan-home' %}" class="btn btn-primary" style="margin-top: auto; width: 100%; text-align: center;">Manage Plans</a>
+        {% else %}
+            <a href="{% url 'plan-home' %}" class="btn btn-primary" style="margin-top: auto; width: 100%; text-align: center;">View Plans</a>
+        {% endif %}
+    </div>
+
+    <!-- Card 4: Batches -->
+    {% if user.is_authenticated and user.is_staff %}
+    <div class="module-card" onclick="window.location.href=this.dataset.url" data-url="{% url 'batch-home' %}" style="cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; height: 100%;">
+        <div class="module-icon">⏱️</div>
+        <h3>Batch Schedules</h3>
+        <p style="margin-bottom: 20px;">Create and schedule specific batch times, select days of the week, and set capacity limits for fitness plans.</p>
+        <a href="{% url 'batch-home' %}" class="btn btn-primary" style="margin-top: auto; width: 100%; text-align: center;">Manage Batches</a>
+    </div>
+    {% else %}
+    <div class="module-card" onclick="window.location.href=this.dataset.url" data-url="{% url 'available-batches-list' %}" style="cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; height: 100%;">
+        <div class="module-icon">⏱️</div>
+        <h3>Batch Schedules</h3>
+        <p style="margin-bottom: 20px;">Create and schedule specific batch times, select days of the week, and set capacity limits for fitness plans.</p>
+        <a href="{% url 'available-batches-list' %}" class="btn btn-primary" style="margin-top: auto; width: 100%; text-align: center;">Browse Batches</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

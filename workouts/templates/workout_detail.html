@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-header-row">
+    <h1 class="page-title">{{ category.name }}</h1>
+    <div>
+        <a href="{% url 'workout-home' %}" class="btn btn-secondary">Back to List</a>
+        {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'workout-update' category.pk %}" class="btn btn-primary">Edit Category</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="detail-layout">
+    <div class="detail-sidebar">
+        <div class="detail-stat">
+            <div class="detail-stat-label">Duration</div>
+            <div class="detail-stat-value">{{ category.duration }} Hours</div>
+        </div>
+        <div class="detail-stat">
+            <div class="detail-stat-label">Module</div>
+            <div class="detail-stat-value">Workout Programs</div>
+        </div>
+    </div>
+    
+    <div class="detail-main">
+        <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 12px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px;">Description</h3>
+        <p style="margin-top: 15px; font-size: 16px; color: var(--text-main); line-height: 1.8; margin-bottom: 30px;">
+            {{ category.description }}
+        </p>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; margin-bottom: 15px;">
+            <h3 style="color: var(--color-navbar); margin: 0; font-size: 20px;">Related Exercises & Program Modules</h3>
+            {% if user.is_authenticated and user.is_staff %}
+                <a href="{% url 'exercise-create' category.id %}" class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;">+ Add Exercise</a>
+            {% endif %}
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+            {% for exercise in category.exercises.all %}
+                <div style="background-color: var(--card-bg-gray); border: 1px solid var(--card-border); padding: 20px; border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <h4 style="margin: 0 0 8px 0; color: var(--color-navbar); font-size: 16px; font-weight: 700;">{{ exercise.name }}</h4>
+                        <p style="margin: 0 0 10px 0; color: var(--text-muted); font-size: 14px; line-height: 1.5;">{{ exercise.description }}</p>
+                    </div>
+                    {% if user.is_authenticated and user.is_staff %}
+                        <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--card-border); padding-top: 10px; margin-top: 10px;">
+                            <a href="{% url 'exercise-delete' exercise.id %}" class="btn btn-danger" style="padding: 4px 8px; font-size: 11px;">Remove</a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p style="color: var(--text-muted); font-style: italic;">No specific exercises listed for this category yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

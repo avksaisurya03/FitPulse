@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Add New Member</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Register Member</button>
+        </div>
+    </form>
+</div>
+
+<hr style="margin: 40px 0; border-color: #334155;">
+
+<div class="content-header-row">
+    <h1 class="page-title">Registered Members</h1>
+</div>
+
+{% if members %}
+    <div class="item-list-grid">
+    {% for member in members %}
+        <div class="item-card">
+            <div class="item-card-title">
+                <span>{{ member.first_name }} {{ member.last_name }}</span>
+                <span class="item-badge badge-cyan">Member</span>
+            </div>
+            
+            <div class="item-meta-info">
+                📧 <strong>Email:</strong> {{ member.email }}
+            </div>
+            
+            <div class="item-desc">
+                📞 <strong>Phone:</strong> {{ member.phone }}<br>
+                📅 <strong>Joined:</strong> {{ member.joined_date }}
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="module-card" style="text-align: center; padding: 40px;">
+        <p>No members registered yet. Use the form above to add your first member!</p>
+    </div>
+{% endif %}
+{% endblock %}

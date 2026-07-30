@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero-section" style="padding: 30px 20px; border-radius: 12px; margin-bottom: 24px; background: linear-gradient(135deg, var(--color-navbar) 0%, var(--accent-blue) 100%);">
+    <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 800;">Trainer Portal</h1>
+    <p style="color: rgba(255, 255, 255, 0.85); margin: 8px 0 0 0; font-size: 14px;">Welcome back, Coach {{ trainer.trainer_name }}! View schedules, manage screenings, and scan member check-in codes.</p>
+</section>
+
+<!-- Dashboard Summary Cards Row -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <!-- Card 1: Assigned Members -->
+    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+        <span style="font-size: 24px;">👥</span>
+        <h4 style="margin: 8px 0 4px 0; font-size: 13px; color: var(--text-muted); text-transform: uppercase; font-weight: bold;">Assigned Members</h4>
+        <div style="font-size: 28px; font-weight: 800; color: var(--color-navbar);">{{ assigned_members_count }}</div>
+    </div>
+    
+    <!-- Card 2: Today's Attendance -->
+    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+        <span style="font-size: 24px;">✔️</span>
+        <h4 style="margin: 8px 0 4px 0; font-size: 13px; color: var(--text-muted); text-transform: uppercase; font-weight: bold;">Today's Attendance</h4>
+        <div style="font-size: 28px; font-weight: 800; color: var(--accent-teal);">{{ todays_attendance_count }}</div>
+    </div>
+
+    <!-- Card 3: Pending Health Screenings -->
+    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+        <span style="font-size: 24px;">🩺</span>
+        <h4 style="margin: 8px 0 4px 0; font-size: 13px; color: var(--text-muted); text-transform: uppercase; font-weight: bold;">Pending Screenings</h4>
+        <div style="font-size: 28px; font-weight: 800; color: #f59e0b;">{{ pending_screenings_count }}</div>
+    </div>
+
+    <!-- Card 4: Today's Batch Info -->
+    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 20px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+        <span style="font-size: 24px;">⏱️</span>
+        <h4 style="margin: 8px 0 4px 0; font-size: 13px; color: var(--text-muted); text-transform: uppercase; font-weight: bold;">My Programs</h4>
+        <div style="font-size: 18px; font-weight: 800; color: var(--color-primary); margin-top: 8px;">
+            {% if todays_batches %}
+                {{ todays_batches.0.batch.batch_name }}
+            {% else %}
+                None Active
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; margin-bottom: 40px;">
+    
+    <!-- Main Content Panel: Members and Attendance logs -->
+    <div>
+        <!-- Assigned Members List -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; margin-bottom: 24px; box-shadow: var(--card-shadow);">
+            <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 18px; font-weight: bold;">Assigned Members</h3>
+            {% if assigned_memberships %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--card-border);">
+                                <th style="padding: 10px; color: var(--color-navbar);">Name</th>
+                                <th style="padding: 10px; color: var(--color-navbar);">Batch</th>
+                                <th style="padding: 10px; color: var(--color-navbar);">Plan</th>
+                                <th style="padding: 10px; color: var(--color-navbar);">Progress</th>
+                                <th style="padding: 10px; color: var(--color-navbar);">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ms in assigned_memberships %}
+                                <tr style="border-bottom: 1px solid var(--card-border);">
+                                    <td style="padding: 10px; font-size: 14px; font-weight: bold;">
+                                        {{ ms.member.user.first_name|default:ms.member.user.username }}
+                                    </td>
+                                    <td style="padding: 10px; font-size: 14px;">{{ ms.batch.batch_name }}</td>
+                                    <td style="padding: 10px; font-size: 14px;">{{ ms.fitness_plan.plan_name }}</td>
+                                    <td style="padding: 10px; font-size: 14px;">{{ ms.progress_percentage }}%</td>
+                                    <td style="padding: 10px; font-size: 14px;">
+                                        <a href="{% url 'trainer-member-detail' ms.member.id %}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px; text-decoration: none;">View Details</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted); font-style: italic; margin: 0;">No active members assigned to you at the moment.</p>
+            {% endif %}
+        </div>
+
+        <!-- Today's Check-in Log -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
+            <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 18px; font-weight: bold;">Today's Check-in Log</h3>
+            {% if todays_attendance %}
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--card-border);">
+                                <th style="padding: 10px; color: var(--color-navbar);">Member Name</th>
+                                <th style="padding: 10px; color: var(--color-navbar);">Check-In Time</th>
+                                <th style="padding: 10px; color: var(--color-navbar);">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in todays_attendance %}
+                                <tr style="border-bottom: 1px solid var(--card-border);">
+                                    <td style="padding: 10px; font-size: 14px; font-weight: bold;">
+                                        {{ record.member.user.first_name|default:record.member.user.username }}
+                                    </td>
+                                    <td style="padding: 10px; font-size: 14px;">{{ record.check_in_time|time:"h:i A" }}</td>
+                                    <td style="padding: 10px; font-size: 14px;">
+                                        <span class="item-badge" style="background-color: {% if record.status == 'Present' %}var(--accent-teal){% elif record.status == 'Late' %}#f59e0b{% else %}#ef4444{% endif %}; color: white; padding: 2px 6px; font-size: 11px; border-radius: 4px; font-weight: bold;">
+                                            {{ record.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p style="color: var(--text-muted); font-style: italic; margin: 0;">No check-ins recorded today yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Sidebar Panel: QR scanner camera and Batch Schedule list -->
+    <div>
+        <!-- QR Attendance Scanner Box -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; margin-bottom: 24px; box-shadow: var(--card-shadow); text-align: center;">
+            <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 15px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 16px; font-weight: bold;">Scan QR Attendance</h3>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">Use the reader camera at reception to scan members check-in QR tokens.</p>
+            
+            <div id="reader" style="width: 100%; border-radius: 8px; overflow: hidden; border: 2px dashed var(--card-border); background-color: var(--card-bg-gray); margin-bottom: 15px;"></div>
+            
+            <button class="btn btn-primary" id="start-scan-btn" onclick="startScanner()" style="width: 100%; padding: 10px 20px; font-weight: bold;">
+                📸 Start Camera Scanner
+            </button>
+            <button class="btn btn-danger" id="stop-scan-btn" onclick="stopScanner()" style="width: 100%; padding: 10px 20px; font-weight: bold; display: none;">
+                ⏹️ Stop Scanner
+            </button>
+        </div>
+
+        <!-- Today's Batch Schedules list -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
+            <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 16px; font-weight: bold;">Today's Classes</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                {% for item in todays_batches %}
+                    <div style="background-color: var(--card-bg-gray); border: 1px solid var(--card-border); padding: 12px; border-radius: 8px; border-left: 4px solid {% if item.status == 'Today\'s Batch' %}var(--color-primary){% elif item.status == 'Completed Batch' %}var(--accent-teal){% else %}var(--text-muted){% endif %};">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-size: 14.5px; font-weight: bold; color: var(--color-navbar);">{{ item.batch.batch_name }}</span>
+                            <span style="font-size: 10.5px; font-weight: 700; color: white; padding: 1px 6px; border-radius: 4px; background-color: {% if item.status == 'Today\'s Batch' %}var(--color-primary){% elif item.status == 'Completed Batch' %}var(--accent-teal){% else %}var(--text-muted){% endif %};">
+                                {{ item.status }}
+                            </span>
+                        </div>
+                        <div style="font-size: 12.5px; color: var(--text-muted); font-weight: bold;">
+                            🕒 {{ item.batch.timing }}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p style="color: var(--text-muted); font-style: italic; margin: 0; font-size: 13.5px;">No active classes registered for your profile.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Load html5-qrcode library from CDN -->
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+let html5QrCode = null;
+
+function startScanner() {
+    document.getElementById('start-scan-btn').style.display = 'none';
+    document.getElementById('stop-scan-btn').style.display = 'block';
+    
+    html5QrCode = new Html5Qrcode("reader");
+    
+    html5QrCode.start(
+        { facingMode: "environment" },
+        {
+            fps: 10,
+            qrbox: 220
+        },
+        qrCodeMessage => {
+            // QR scanned message is member's secure token
+            html5QrCode.stop().then(() => {
+                document.getElementById('start-scan-btn').style.display = 'block';
+                document.getElementById('stop-scan-btn').style.display = 'none';
+                
+                // Call check-in API
+                fetch("{% url 'mark-qr-attendance' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        qr_token: qrCodeMessage,
+                        trainer_user_id: "{{ user.id }}"
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        alert("✅ Good Morning " + data.member_name + "!\nAttendance marked: " + data.check_in_status + "\nWorkout Target: " + data.workout + "\nTrainer: " + data.trainer);
+                        window.location.reload();
+                    } else if (data.status === 'warning') {
+                        alert("⚠ Check-In Warning:\n" + data.message + "\nMember: " + data.member_name + "\nWorkout Target: " + data.workout);
+                    } else {
+                        alert("❌ Scanner Denied:\n" + data.message);
+                        window.location.reload();
+                    }
+                })
+                .catch(err => {
+                    alert("Error: Scanner communication failed.");
+                    window.location.reload();
+                });
+            }).catch(err => {
+                console.log("Scanner stop failed.", err);
+            });
+        },
+        errorMessage => {
+            // Ignore normal errors during frame scanning
+        }
+    ).catch(err => {
+        alert("Camera start error: " + err);
+        document.getElementById('start-scan-btn').style.display = 'block';
+        document.getElementById('stop-scan-btn').style.display = 'none';
+    });
+}
+
+function stopScanner() {
+    if (html5QrCode) {
+        html5QrCode.stop().then(() => {
+            document.getElementById('start-scan-btn').style.display = 'block';
+            document.getElementById('stop-scan-btn').style.display = 'none';
+        }).catch(err => {
+            console.log(err);
+        });
+    }
+}
+</script>
+{% endblock %}

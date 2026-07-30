@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-container" style="max-width: 650px;">
+    <h2>Confirm Enrollment</h2>
+    
+    <!-- Selected Course & Batch Information Card -->
+    <div style="background-color: var(--card-bg-gray); padding: 20px; border-radius: 8px; border: 1px solid var(--card-border); margin-bottom: 24px;">
+        <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 12px; font-size: 18px; border-bottom: 1px solid var(--card-border); padding-bottom: 6px;">Course & Batch Details</h3>
+        <p style="margin: 0 0 14px 0; color: var(--text-main); font-size: 14px; line-height: 1.5;">
+            <strong>Plan:</strong> {{ plan.plan_name }} ({{ plan.plan_type }})<br>
+            <span style="color: var(--text-muted);">{{ plan.description }}</span>
+        </p>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px; color: var(--text-main);">
+            <div>
+                <strong>Batch Schedule:</strong> {{ batch.batch_name }}<br>
+                🕒 <strong>Timing:</strong> {{ batch.timing }}<br>
+                🗓️ <strong>Days:</strong> {{ batch.days }}
+            </div>
+            <div>
+                📅 <strong>Starts On:</strong> {{ batch.start_date|date:"M d, Y" }}<br>
+                ⏱️ <strong>Duration:</strong> {{ batch.calculated_training_days }} Days ({{ batch.calculated_months }} Months)
+            </div>
+        </div>
+    </div>
+
+    <!-- Trainer Card -->
+    <div style="background-color: var(--card-bg-gray); padding: 20px; border-radius: 8px; border: 1px solid var(--card-border); margin-bottom: 24px; display: flex; align-items: center; gap: 15px;">
+        {% if trainer.profile_photo %}
+            <img src="{{ trainer.profile_photo.url }}" alt="" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-primary);">
+        {% else %}
+            <div style="width: 60px; height: 60px; border-radius: 50%; background-color: #cbd5e1; display: flex; align-items: center; justify-content: center; font-size: 24px;">👤</div>
+        {% endif %}
+        <div>
+            <span style="display: block; font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Assigned Personal Trainer</span>
+            <strong style="color: var(--color-navbar); font-size: 16px;">{{ trainer.trainer_name|default:"Unassigned" }}</strong>
+            {% if trainer %}
+                <span style="display: block; font-size: 13px; color: var(--text-muted);">{{ trainer.specialization }} | {{ trainer.experience }} Years Experience</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {% if form.health_certificate %}
+        <p>
+            <label for="id_health_certificate">{{ form.health_certificate.label }}</label>
+            {{ form.health_certificate }}
+            {% if form.health_certificate.help_text %}
+                <span style="color: var(--text-muted); font-size: 12px; margin-top: 4px; display: block;">{{ form.health_certificate.help_text }}</span>
+            {% endif %}
+            {% if form.health_certificate.errors %}
+                <span style="color: var(--accent-red); font-size: 12px; margin-top: 4px; display: block;">{{ form.health_certificate.errors.0 }}</span>
+            {% endif %}
+        </p>
+        {% endif %}
+
+        <p>
+            <label for="id_payment_method">Select Payment Method *</label>
+            {{ form.payment_method }}
+            {% if form.payment_method.errors %}
+                <span style="color: var(--accent-red); font-size: 12px; margin-top: 4px;">{{ form.payment_method.errors.0 }}</span>
+            {% endif %}
+        </p>
+
+        <div style="background-color: var(--card-bg-gray); padding: 16px; border-radius: 6px; border: 1px solid var(--card-border); margin-top: 20px; margin-bottom: 20px;">
+            <p style="margin: 0; font-size: 16px; color: var(--text-main); display: flex; justify-content: space-between; font-weight: 700;">
+                <span>Total Amount Due:</span>
+                <span style="color: var(--color-primary); font-size: 20px;">₹{{ plan.fee }}</span>
+            </p>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="flex: 1; padding: 12px; font-size: 16px; text-transform: uppercase;">Pay & Complete Enrollment</button>
+            <a href="{% url 'member-dashboard' %}" class="btn btn-secondary" style="padding: 12px 20px;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

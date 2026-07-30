@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1 class="page-title">Gym Members Directory</h1>
+    <a href="{% url 'admin-dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+{% if members %}
+    <div class="item-list-grid">
+        {% for member in members %}
+            <div class="item-card">
+                <div class="item-card-title" style="align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        {% if member.profile_photo %}
+                            <img src="{{ member.profile_photo.url }}" alt="{{ member.user.username }}" style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 1px solid #38bdf8;">
+                        {% else %}
+                            <div style="width: 45px; height: 45px; border-radius: 50%; background-color: #0f172a; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid #38bdf8;">👤</div>
+                        {% endif %}
+                        <a href="{% url 'admin-member-detail' member.id %}">{{ member.user.first_name|default:member.user.username }}</a>
+                    </div>
+                    <span class="item-badge badge-cyan">Active</span>
+                </div>
+                
+                <div class="item-meta-info" style="margin-top: 10px;">
+                    📧 <strong>Email:</strong> {{ member.user.email }}
+                </div>
+                
+                <div class="item-desc" style="font-size: 13px;">
+                    📞 <strong>Phone:</strong> {{ member.phone }}<br>
+                    🎂 <strong>Date of Birth:</strong> {{ member.date_of_birth|default:"N/A" }}<br>
+                    ⚧ <strong>Gender:</strong> {{ member.gender|default:"N/A" }}<br>
+                    📅 <strong>Joined:</strong> {{ member.join_date }}
+                </div>
+
+                <div class="item-card-actions">
+                    <a href="{% url 'admin-member-detail' member.id %}" class="btn btn-primary" style="flex: 1; text-align: center; font-size: 13px; padding: 6px 12px;">View Details</a>
+                    <a href="{% url 'admin-member-delete' member.id %}" class="btn btn-danger" style="font-size: 13px; padding: 6px 12px;">Delete</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="module-card" style="text-align: center; padding: 50px; width: 100%; box-sizing: border-box;">
+        <div class="module-icon" style="margin: 0 auto 16px auto; width: fit-content;">👥</div>
+        <h3>No Members Found</h3>
+        <p style="max-width: 400px; margin: 0 auto 20px auto;">Gym member registrations will appear here. Members can sign up directly using the public registration form.</p>
+        <a href="{% url 'register' %}" class="btn btn-primary">Go to Registration Page</a>
+    </div>
+{% endif %}
+{% endblock %}

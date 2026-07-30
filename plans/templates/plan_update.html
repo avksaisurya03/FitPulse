@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Edit Fitness Plan</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Update Fitness Plan</button>
+            <a href="{% url 'plan-home' %}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<div id="category-durations" style="display: none;">
+    {% for cat in workout_categories_list %}
+        <span data-id="{{ cat.id }}" data-duration="{{ cat.duration }}"></span>
+    {% endfor %}
+</div>
+
+<script>
+    const categoryDurations = {};
+    document.querySelectorAll('#category-durations span').forEach(span => {
+        categoryDurations[span.dataset.id] = parseFloat(span.dataset.duration) || 0;
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const durationInput = document.querySelector('input[name="duration"]');
+        const checkboxes = document.querySelectorAll('input[name="workout_categories"]');
+
+        function calculateDuration() {
+            let total = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    const catId = cb.value;
+                    const duration = categoryDurations[catId] || 0;
+                    total += duration;
+                }
+            });
+            if (durationInput) {
+                durationInput.value = total;
+            }
+        }
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', calculateDuration);
+        });
+
+        // Run initially in case of pre-selected values
+        calculateDuration();
+    });
+</script>
+{% endblock %}

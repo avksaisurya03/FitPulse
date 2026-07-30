@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-header-row">
+    <h1 class="page-title">Add Exercise to {{ category.name }}</h1>
+    <a href="{% url 'workout-home' %}" class="btn btn-secondary">Cancel</a>
+</div>
+
+<div class="form-container" style="background-color: var(--card-bg-gray); border: 1px solid var(--card-border); padding: 30px; border-radius: 12px; max-width: 600px; margin: 30px auto; box-shadow: var(--card-shadow);">
+    <form method="post" style="display: flex; flex-direction: column; gap: 20px;">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div style="background-color: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 12px; border-radius: 6px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label for="{{ field.id_for_label }}" style="font-weight: 700; color: var(--color-navbar); font-size: 14.5px;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <span style="font-size: 11.5px; color: var(--text-muted);">{{ field.help_text }}</span>
+                {% endif %}
+                {% if field.errors %}
+                    <span style="color: #ef4444; font-size: 12px;">{{ field.errors.0 }}</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary" style="padding: 12px; font-weight: bold; text-transform: uppercase; font-size: 14px; margin-top: 10px;">Add Exercise</button>
+    </form>
+</div>
+{% endblock %}

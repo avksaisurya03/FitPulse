@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-header-row">
+    <h1 class="page-title">{{ plan.plan_name }} <span class="item-badge {% if plan.plan_type == 'Premium' %}badge-primary{% else %}badge-cyan{% endif %}" style="font-size: 14px; vertical-align: middle;">{{ plan.plan_type }}</span></h1>
+    <div>
+        <a href="{% url 'plan-home' %}" class="btn btn-secondary">Back to List</a>
+        <a href="{% url 'plan-update' plan.pk %}" class="btn btn-primary">Edit Plan</a>
+    </div>
+</div>
+
+<div class="detail-layout">
+    <div class="detail-sidebar" style="text-align: center;">
+        {% if plan.plan_image %}
+            <img src="{{ plan.plan_image.url }}" alt="{{ plan.plan_name }}" class="detail-img">
+        {% else %}
+            <div class="detail-img" style="height: 250px; background: rgba(255, 255, 255, 0.05); display: flex; align-items: center; justify-content: center; font-size: 80px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 20px;">📋</div>
+        {% endif %}
+        
+        <div class="detail-stat">
+            <div class="detail-stat-label">Fee</div>
+            <div class="detail-stat-value" style="color: var(--color-primary);">₹{{ plan.fee }}</div>
+        </div>
+        <div class="detail-stat">
+            <div class="detail-stat-label">Duration</div>
+            <div class="detail-stat-value">{{ plan.calculated_months }} Months</div>
+        </div>
+        
+        {% if plan.pdf_brochure %}
+            <a href="{{ plan.pdf_brochure.url }}" target="_blank" class="btn btn-secondary" style="width: 100%; margin-top: 10px;">📄 PDF Brochure</a>
+        {% endif %}
+    </div>
+    
+    <div class="detail-main">
+        <h3>Plan Description</h3>
+        <p style="margin-top: 15px; font-size: 16px; color: var(--text-main); line-height: 1.8; margin-bottom: 30px;">
+            {{ plan.description }}
+        </p>
+
+        <h3 style="margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">Included Workouts</h3>
+        <div style="display: grid; gap: 12px; margin-bottom: 30px;">
+            {% for cat in plan.workout_categories.all %}
+                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02); padding: 12px 20px; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <a href="{% url 'workout-detail' cat.pk %}" style="font-weight: 600;">{{ cat.name }}</a>
+                    <span style="color: var(--text-muted); font-size: 14px;">{{ cat.duration }} Hours</span>
+                </div>
+            {% empty %}
+                <p style="color: var(--text-muted);">No workout categories included in this plan.</p>
+            {% endfor %}
+        </div>
+
+        <h3 style="margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">Assigned Coaches</h3>
+        <div style="display: grid; gap: 12px;">
+            {% for trainer in plan.trainers.all %}
+                <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02); padding: 12px 20px; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <a href="{% url 'trainer-detail' trainer.pk %}" style="font-weight: 600;">{{ trainer.trainer_name }}</a>
+                    <span style="color: var(--text-muted); font-size: 14px;">{{ trainer.specialization }}</span>
+                </div>
+            {% empty %}
+                <p style="color: var(--text-muted);">No trainers assigned to this plan.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content-header-row">
+    <h1 class="page-title">Batch Schedules</h1>
+    <a href="{% url 'batch-create' %}" class="btn btn-primary">Create Batch</a>
+</div>
+
+{% if batches %}
+    <div class="item-list-grid">
+    {% for batch in batches %}
+        <div class="item-card">
+            <div class="item-card-title">
+                <a href="{% url 'batch-detail' batch.pk %}">{{ batch.batch_name }}</a>
+            </div>
+            
+            <div class="item-meta-info">
+                <strong>Plan:</strong> {{ batch.fitness_plan.plan_name }}
+            </div>
+            
+            <div class="item-desc" style="font-size: 13px; line-height: 1.6;">
+                🕒 <strong>Timing:</strong> {{ batch.timing }} ({{ batch.days }})<br>
+                📅 <strong>Start Date:</strong> {{ batch.start_date }}<br>
+                📅 <strong>End Date:</strong> {{ batch.end_date|default:"N/A" }}<br>
+                ⏱️ <strong>Plan Duration:</strong> {{ batch.fitness_plan.calculated_months }} Months<br>
+                ⏱️ <strong>Batch Duration:</strong> {{ batch.batch_duration_days }} Days<br>
+                👥 <strong>Max Slots:</strong> {{ batch.max_members }} Slots
+                
+                <div style="margin-top: 10px;">
+                    <strong>Completion:</strong> {{ batch.completion_percentage }}%
+                    <div class="progress-container">
+                        <div class="progress-fill" data-progress="{{ batch.completion_percentage }}"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="item-card-actions">
+                <a href="{% url 'batch-update' batch.pk %}" class="btn btn-secondary" style="flex: 1; padding: 8px;">Edit</a>
+                <a href="{% url 'batch-delete' batch.pk %}" class="btn btn-danger" style="flex: 1; padding: 8px;">Delete</a>
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="module-card" style="text-align: center; padding: 40px;">
+        <p>No batches scheduled yet. Create your first batch schedule!</p>
+        <a href="{% url 'batch-create' %}" class="btn btn-primary" style="align-self: center;">Create First Batch</a>
+    </div>
+{% endif %}
+{% endblock %}
