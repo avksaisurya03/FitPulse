@@ -53,6 +53,13 @@ class Member(SoftDeleteModel):
             self.qr_token = f"FITPULSE-{secrets.token_hex(4).upper()}"
         super().save(*args, **kwargs)
 
+    @property
+    def profile_completion(self):
+        # Calculate completion percentage based on fields filled by the member
+        fields = ['phone', 'gender', 'profile_photo', 'height', 'weight', 'date_of_birth', 'fitness_goal']
+        filled = sum(1 for field in fields if getattr(self, field))
+        return int((filled / len(fields)) * 100)
+
     def __str__(self):
         return f"{self.user.first_name or self.user.username}"
 

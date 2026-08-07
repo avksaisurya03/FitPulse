@@ -2633,3 +2633,54 @@ INFO 2026-08-04 11:39:37,867 basehttp 3800 13324 - Broken pipe from ('127.0.0.1'
 INFO 2026-08-04 11:39:39,180 log 3800 25880 "GET /accounts/login/ HTTP/1.1" 302 0
 INFO 2026-08-04 11:39:39,882 log 3800 25880 "GET /members/admin/dashboard/ HTTP/1.1" 200 7768
 INFO 2026-08-04 11:57:59,097 autoreload 3800 15648 C:\Users\AVKSA\OneDrive\Desktop\Django\FitPulse\FitPulse\settings.py changed, reloading.
+INFO 2026-08-07 15:34:50,177 autoreload 22172 20268 Watching for file changes with StatReloader
+INFO 2026-08-07 15:35:01,440 basehttp 22172 16424 - Broken pipe from ('127.0.0.1', 64452)
+INFO 2026-08-07 15:35:02,154 log 22172 21984 "GET / HTTP/1.1" 200 4772
+INFO 2026-08-07 15:35:02,403 log 22172 21984 "GET /static/css/style.css HTTP/1.1" 200 15688
+INFO 2026-08-07 16:13:41,068 autoreload 27364 14672 Watching for file changes with StatReloader
+INFO 2026-08-07 16:13:58,759 log 27364 12172 "GET /members/dashboard-redirect/ HTTP/1.1" 302 0
+INFO 2026-08-07 16:14:00,476 log 27364 12172 "GET /members/dashboard/ HTTP/1.1" 200 20878
+INFO 2026-08-07 16:14:00,509 log 27364 12172 "GET /static/css/style.css HTTP/1.1" 304 0
+INFO 2026-08-07 16:17:18,467 log 27364 22720 "GET /members/dashboard/ HTTP/1.1" 200 20351
+INFO 2026-08-07 16:22:39,978 log 27364 4448 "GET /members/dashboard/ HTTP/1.1" 200 21271
+INFO 2026-08-07 16:22:39,993 log 27364 4448 "GET /static/css/style.css HTTP/1.1" 304 0
+INFO 2026-08-07 16:23:11,457 log 27364 4448 "GET /members/batches/available/ HTTP/1.1" 200 25189
+INFO 2026-08-07 16:23:17,503 log 27364 4448 "GET /members/dashboard/ HTTP/1.1" 200 21271
+INFO 2026-08-07 16:23:24,580 log 27364 4448 "GET /members/batches/available/ HTTP/1.1" 200 25189
+INFO 2026-08-07 16:23:27,740 log 27364 4448 "GET /members/dashboard/ HTTP/1.1" 200 21271
+INFO 2026-08-07 16:23:33,586 log 27364 4448 "GET /workouts/ HTTP/1.1" 200 26084
+INFO 2026-08-07 16:23:36,501 log 27364 4448 "GET /plans/ HTTP/1.1" 200 10725
+INFO 2026-08-07 16:23:39,926 log 27364 4448 "GET /members/batches/available/ HTTP/1.1" 200 25189
+INFO 2026-08-07 16:23:43,102 log 27364 4448 "GET /workouts/ HTTP/1.1" 200 26084
+INFO 2026-08-07 16:23:47,325 log 27364 4448 "GET /members/dashboard/ HTTP/1.1" 200 21271
+INFO 2026-08-07 16:29:48,060 log 27364 5812 "GET /members/dashboard/ HTTP/1.1" 200 21515
+INFO 2026-08-07 16:29:48,088 log 27364 5812 "GET /static/css/style.css HTTP/1.1" 304 0
+INFO 2026-08-07 16:30:23,987 log 27364 5812 "GET /workouts/ HTTP/1.1" 200 26084
+INFO 2026-08-07 16:30:28,230 log 27364 5812 "GET /members/dashboard/ HTTP/1.1" 200 21515
+INFO 2026-08-07 16:31:12,542 log 27364 5812 "GET /members/batches/available/ HTTP/1.1" 200 25189
+INFO 2026-08-07 16:32:23,219 log 27364 5812 "GET /members/dashboard/ HTTP/1.1" 200 21515
+INFO 2026-08-07 16:33:45,387 log 27364 5812 "GET /members/dashboard/ HTTP/1.1" 200 21701
+INFO 2026-08-07 16:45:35,434 autoreload 27364 14672 C:\Users\AVKSA\OneDrive\Desktop\Django\FitPulse\members\migrations\0001_initial.py changed, reloading.
+INFO 2026-08-07 16:45:37,397 autoreload 10212 22268 Watching for file changes with StatReloader
+INFO 2026-08-07 16:49:49,999 log 10212 19584 "GET /members/dashboard/ HTTP/1.1" 200 21701
+INFO 2026-08-07 16:49:50,024 log 10212 19584 "GET /static/css/style.css HTTP/1.1" 304 0
+INFO 2026-08-07 16:56:45,264 autoreload 10212 22268 C:\Users\AVKSA\OneDrive\Desktop\Django\FitPulse\members\models.py changed, reloading.
+INFO 2026-08-07 16:56:46,940 autoreload 11320 3564 Watching for file changes with StatReloader
+INFO 2026-08-07 17:00:36,532 log 11320 26320 "GET /members/dashboard/ HTTP/1.1" 200 21703
+INFO 2026-08-07 17:00:36,555 log 11320 26320 "GET /static/css/style.css HTTP/1.1" 304 0
+INFO 2026-08-07 17:00:52,333 autoreload 23356 25340 Watching for file changes with StatReloader
+INFO 2026-08-07 17:01:01,292 log 11320 26320 "GET /accounts/logout/ HTTP/1.1" 302 0
+INFO 2026-08-07 17:01:01,305 log 11320 26320 "GET /accounts/login/ HTTP/1.1" 200 3653
+INFO 2026-08-07 17:01:02,826 log 11320 26320 "GET /accounts/login/ HTTP/1.1" 200 3407
+INFO 2026-08-07 17:01:07,245 log 11320 26320 "POST /accounts/login/ HTTP/1.1" 302 0
+INFO 2026-08-07 17:01:08,139 log 11320 26320 "GET /members/dashboard-redirect/ HTTP/1.1" 302 0
+INFO 2026-08-07 17:01:10,183 log 11320 26320 "GET /members/dashboard/ HTTP/1.1" 200 21945
+INFO 2026-08-07 17:01:33,338 log 11320 26320 "GET /members/batches/available/ HTTP/1.1" 200 25189
+INFO 2026-08-07 17:01:36,122 log 11320 26320 "GET /members/dashboard/ HTTP/1.1" 200 21703
+INFO 2026-08-07 17:01:42,876 log 11320 26320 "GET /members/dashboard/ HTTP/1.1" 200 21703
+INFO 2026-08-07 17:01:52,386 log 11320 26320 "GET /members/batches/available/ HTTP/1.1" 200 25189
+INFO 2026-08-07 17:03:45,611 autoreload 11320 3564 C:\Users\AVKSA\OneDrive\Desktop\Django\FitPulse\attendance\migrations\0003_initial.py changed, reloading.
+INFO 2026-08-07 17:03:46,619 autoreload 10600 7852 Watching for file changes with StatReloader
+INFO 2026-08-07 17:04:45,305 log 10600 12412 "GET /accounts/logout/ HTTP/1.1" 302 0
+INFO 2026-08-07 17:04:45,332 log 10600 12412 "GET /accounts/login/ HTTP/1.1" 200 3653
+INFO 2026-08-07 17:04:47,123 log 10600 12412 "GET /accounts/register/ HTTP/1.1" 200 5144

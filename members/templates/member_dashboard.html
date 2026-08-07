@@ -17,13 +17,16 @@
     </div>
 {% endif %}
 
-<div style="display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start;">
+<!-- Main Dashboard Grid Layout -->
+<div style="display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start;">
     
-    <!-- Main Dashboard Panel -->
-    <div>
+    <!-- LEFT COLUMN: Main Operations -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- 1. Membership Status / Registration & Screening Workflow -->
         {% if active_membership %}
             <!-- Enrolled Active Membership Display -->
-            <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; margin-bottom: 24px; box-shadow: var(--card-shadow);">
+            <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--card-border); padding-bottom: 12px; margin-bottom: 20px;">
                     <h3 style="color: var(--color-navbar); margin: 0; font-size: 18px; font-weight: 800;">Membership Status</h3>
                     <span class="item-badge" style="background-color: var(--color-primary); color: white; padding: 4px 12px; font-size: 13px; border-radius: 6px; font-weight: 800;">{{ active_membership.status }}</span>
@@ -99,7 +102,7 @@
             </div>
         {% else %}
             <!-- Registration & Screening Workflow Tracker -->
-            <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 30px; border-radius: 12px; margin-bottom: 24px; box-shadow: var(--card-shadow); text-align: center;">
+            <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 30px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
                 <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 20px; font-size: 20px; font-weight: 800;">Get Started with FitPulse</h3>
                 
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px; position: relative;">
@@ -184,23 +187,7 @@
             </div>
         {% endif %}
 
-        <!-- Trainer Remarks / Feedback Logs -->
-        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; margin-bottom: 24px; box-shadow: var(--card-shadow);">
-            <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 18px; font-weight: bold;">Trainer Feedback & Remarks</h3>
-            <div style="display: flex; flex-direction: column; gap: 15px;">
-                {% for r in remarks %}
-                    <div style="background-color: var(--card-bg-gray); padding: 15px; border-radius: 8px; border-left: 4px solid var(--color-primary);">
-                        <p style="margin: 0 0 6px 0; font-size: 14.5px; font-weight: bold; color: var(--color-navbar);">{{ r.trainer.trainer_name }}</p>
-                        <p style="margin: 0; font-size: 14px; color: var(--text-main); line-height: 1.5;">"{{ r.remark }}"</p>
-                        <span style="display: block; font-size: 11px; color: var(--text-muted); margin-top: 6px; text-align: right;">{{ r.created_at|date:"j M Y, P" }}</span>
-                    </div>
-                {% empty %}
-                    <p style="color: var(--text-muted); font-style: italic; margin: 0;">No remarks posted by your trainer yet.</p>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- Payment Transactions History -->
+        <!-- 2. Payment Transactions History -->
         <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
             <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 18px; font-weight: bold;">Payment Transactions</h3>
             {% if payments %}
@@ -236,12 +223,30 @@
                 <p style="color: var(--text-muted); font-style: italic; margin: 0;">No payments logged in this account.</p>
             {% endif %}
         </div>
+
     </div>
-    
-    <!-- Sidebar: Metrics and Quick Statuses -->
-    <div>
-        <!-- Profile details & BMI Card -->
-        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; margin-bottom: 24px; box-shadow: var(--card-shadow);">
+
+    <!-- RIGHT COLUMN: Sidebar (Trainer Feedback -> Bio Metrics -> Profile Completion -> Check-In Stats) -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- 1. Trainer Feedback & Remarks -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
+            <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 16px; font-weight: bold;">Trainer Feedback & Remarks</h3>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                {% for r in remarks %}
+                    <div style="background-color: var(--card-bg-gray); padding: 15px; border-radius: 8px; border-left: 4px solid var(--color-primary);">
+                        <p style="margin: 0 0 6px 0; font-size: 14.5px; font-weight: bold; color: var(--color-navbar);">{{ r.trainer.trainer_name }}</p>
+                        <p style="margin: 0; font-size: 14px; color: var(--text-main); line-height: 1.5;">"{{ r.remark }}"</p>
+                        <span style="display: block; font-size: 11px; color: var(--text-muted); margin-top: 6px; text-align: right;">{{ r.created_at|date:"j M Y, P" }}</span>
+                    </div>
+                {% empty %}
+                    <p style="color: var(--text-muted); font-style: italic; margin: 0;">No remarks posted by your trainer yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 2. My Bio Metrics -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
             <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 16px; font-weight: bold;">My Bio Metrics</h3>
             
             <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
@@ -275,7 +280,29 @@
             </form>
         </div>
 
-        <!-- Attendance Stats Side Card -->
+       <!-- 3. Profile Completion -->
+        <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
+            <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 16px; font-weight: bold;">
+                Profile Completion
+            </h3>
+
+            <div class="progress" style="height: 12px; background-color: var(--card-bg-gray); border-radius: 6px; overflow: hidden;">
+                <div class="progress-bar bg-success" style="width: {{ member.profile_completion|default:'0' }}%; background-color: var(--accent-teal); height: 100%;">
+                </div>
+            </div>
+
+            <p style="margin-top: 10px; margin-bottom: 0; font-weight: bold; font-size: 14px;">
+                {{ member.profile_completion|default:"0" }}% Complete
+            </p>
+
+            {% if member.profile_completion < 100 or not member.profile_completion %}
+                <small style="color: #6b7280; display: block; margin-top: 4px;">
+                    Complete your profile to unlock all features.
+                </small>
+            {% endif %}
+        </div>
+
+        <!-- 4. Attendance Stats Side Card -->
         <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
             <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 16px; border-bottom: 2px solid var(--card-border); padding-bottom: 8px; font-size: 16px; font-weight: bold;">Check-In Stats</h3>
             
@@ -299,7 +326,9 @@
                 </div>
             </div>
         </div>
+
     </div>
+
 </div>
 
 <!-- Show My QR Code Modal -->
