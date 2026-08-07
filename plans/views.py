@@ -5,7 +5,7 @@ from django.urls import reverse_lazy
 from .models import FitnessPlan
 from .forms import FitnessPlanForm
 from workouts.models import WorkoutCategory
-from accounts.views import StaffRequiredMixin
+from core.mixins import StaffRequiredMixin
 
 # Fitness Plan Views
 class FitnessPlanListView(ListView):
@@ -20,7 +20,7 @@ class FitnessPlanListView(ListView):
             from members.models import Membership, Member
             member, created = Member.objects.get_or_create(user=self.request.user)
             context['enrolled_plan_ids'] = list(
-                Membership.objects.filter(member=member, status='Active').values_list('fitness_plan_id', flat=True)
+                Membership.objects.filter(member=member, status='ACTIVE').values_list('fitness_plan_id', flat=True)
             )
         else:
             context['enrolled_plan_ids'] = []

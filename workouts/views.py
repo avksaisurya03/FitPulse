@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 
 from .models import WorkoutCategory, Exercise
 from .forms import ExerciseForm
-from accounts.views import StaffRequiredMixin
+from core.mixins import StaffRequiredMixin
 
 class WorkoutCategoryListView(ListView):
     model = WorkoutCategory

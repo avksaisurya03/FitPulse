@@ -1,0 +1,207 @@
+{% if screenings %}
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+        {% for screening in screenings %}
+            <div style="background-color: var(--card-bg-gray); border: 1px solid var(--card-border); border-radius: 8px; padding: 15px; transition: box-shadow 0.2s;">
+                <!-- Header / Summary row -->
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div>
+                        <strong style="color: var(--color-navbar); font-size: 15px;">{{ screening.member.user.first_name|default:screening.member.user.username }}</strong>
+                        <span style="font-size: 12px; color: var(--text-muted); margin-left: 10px;">📅 {{ screening.slot.date|date:"j M Y" }} at {{ screening.slot.time|time:"h:i A" }}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        {% if screening.status == 'COMPLETED' %}
+                            <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; color: white; background-color: var(--color-success);">
+                        {% elif screening.status == 'PENDING' %}
+                            <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; color: white; background-color: var(--color-warning);">
+                        {% elif screening.status == 'IN_PROGRESS' %}
+                            <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; color: white; background-color: var(--color-primary);">
+                        {% elif screening.status == 'REJECTED' %}
+                            <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; color: white; background-color: var(--color-danger, #ef4444);">
+                        {% else %}
+                            <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; color: white; background-color: #6b7280;">
+                        {% endif %}
+                            {{ screening.get_status_display }}
+                        </span>
+                        <button class="btn btn-secondary" onclick="toggleScreeningDetails('details-{{ list_type }}-{{ screening.id }}')" style="padding: 4px 10px; font-size: 12px;">
+                            Details 👁️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Expandable details container -->
+                <div id="details-{{ list_type }}-{{ screening.id }}" style="display: none; border-top: 1px solid var(--card-border); margin-top: 12px; padding-top: 12px; font-size: 13.5px; color: var(--text-main);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                        <!-- Bio Metrics -->
+                        <div>
+                            <h5 style="margin: 0 0 6px 0; color: var(--color-navbar); font-weight: 700; font-size: 13px; text-transform: uppercase;">Bio Metrics</h5>
+                            Height: <strong>{{ screening.height }} cm</strong><br>
+                            Weight: <strong>{{ screening.weight }} kg</strong><br>
+                            Goal: <strong style="color: var(--color-primary);">{{ screening.get_goal_display }}</strong>
+                        </div>
+                        
+                        <!-- Health declaration -->
+                        <div>
+                            <h5 style="margin: 0 0 6px 0; color: var(--color-navbar); font-weight: 700; font-size: 13px; text-transform: uppercase;">Medical Questionnaire</h5>
+                            Diabetes: <strong>{% if screening.has_diabetes %}Yes ({{ screening.diabetes_details }}){% else %}No{% endif %}</strong><br>
+                            Asthma: <strong>{% if screening.has_asthma %}Yes ({{ screening.asthma_details }}){% else %}No{% endif %}</strong><br>
+                            Heart Disease: <strong>{% if screening.has_heart_disease %}Yes ({{ screening.heart_disease_details }}){% else %}No{% endif %}</strong><br>
+                            Prev. Surgery: <strong>{% if screening.has_previous_surgery %}Yes ({{ screening.surgery_details }}){% else %}No{% endif %}</strong><br>
+                            Allergies: <strong>{% if screening.has_allergies %}Yes ({{ screening.allergy_details }}){% else %}No{% endif %}</strong>
+                        </div>
+
+                        <!-- Documents -->
+                        <div>
+                            <h5 style="margin: 0 0 6px 0; color: var(--color-navbar); font-weight: 700; font-size: 13px; text-transform: uppercase;">Documents</h5>
+                            {% if screening.certificate %}
+                                <a href="{{ screening.certificate.url }}" target="_blank" class="btn btn-warning" style="display: inline-block; font-size: 12px; font-weight: bold; padding: 6px 12px; text-decoration: none; margin-top: 5px; color: var(--color-navbar);">
+                                    📄 Download Certificate
+                                </a>
+                            {% else %}
+                                <span style="color: var(--accent-red); font-style: italic;">No certificate uploaded.</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Actions or Trainer Notes -->
+                    <div style="border-top: 1px dashed var(--card-border); padding-top: 12px; margin-top: 12px;">
+                        {% if screening.status == 'PENDING' %}
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <a href="{% url 'approve-screening' screening.id %}" class="btn btn-primary" style="padding: 6px 14px; font-size: 13px; text-decoration: none; font-weight: bold;">Approve Appointment</a>
+                                <a href="{% url 'reschedule-screening' screening.id %}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px; text-decoration: none;">Reschedule</a>
+                                <a href="{% url 'reject-screening' screening.id %}" class="btn btn-danger" style="padding: 6px 14px; font-size: 13px; text-decoration: none;" onclick="return confirm('Are you sure you want to reject this screening?');">Reject</a>
+                            </div>
+                        {% elif screening.status == 'APPROVED' or screening.status == 'RESCHEDULED' %}
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <a href="{% url 'start-screening' screening.id %}" class="btn btn-success" style="padding: 6px 14px; font-size: 13px; text-decoration: none; font-weight: bold; background-color: var(--color-success); border-color: var(--color-success); color: white;">Start Physical Assessment</a>
+                                <a href="{% url 'reschedule-screening' screening.id %}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px; text-decoration: none;">Reschedule</a>
+                                <a href="{% url 'reject-screening' screening.id %}" class="btn btn-danger" style="padding: 6px 14px; font-size: 13px; text-decoration: none;" onclick="return confirm('Are you sure you want to reject this screening?');">Reject</a>
+                            </div>
+                        {% elif screening.status == 'IN_PROGRESS' %}
+                            <form method="post" action="{% url 'complete-screening' screening.id %}" style="display: flex; flex-direction: column; gap: 15px; background: #ffffff; border: 1px solid var(--card-border); padding: 20px; border-radius: 8px; margin-top: 10px;">
+                                {% csrf_token %}
+                                
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;">
+                                    <!-- Input Height -->
+                                    <div>
+                                        <label style="font-weight: bold; color: var(--color-navbar); font-size: 12.5px; display: block; margin-bottom: 5px;">Measured Height (cm):</label>
+                                        <input type="number" id="height-input-{{ screening.id }}" name="height" class="form-control" step="0.1" required min="1" placeholder="e.g. 175" oninput="calculateBmiAndRecommend('{{ screening.id }}')" value="{{ screening.height|default_if_none:'' }}">
+                                    </div>
+                                    <!-- Input Weight -->
+                                    <div>
+                                        <label style="font-weight: bold; color: var(--color-navbar); font-size: 12.5px; display: block; margin-bottom: 5px;">Measured Weight (kg):</label>
+                                        <input type="number" id="weight-input-{{ screening.id }}" name="weight" class="form-control" step="0.1" required min="1" placeholder="e.g. 70" oninput="calculateBmiAndRecommend('{{ screening.id }}')" value="{{ screening.weight|default_if_none:'' }}">
+                                    </div>
+                                    <!-- Calculated BMI Display -->
+                                    <div style="background: #f8fafc; border: 1px dashed #cbd5e1; padding: 10px; border-radius: 6px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                                        <span style="font-size: 11px; text-transform: uppercase; font-weight: bold; color: var(--text-muted);">Calculated BMI</span>
+                                        <span id="bmi-display-{{ screening.id }}" style="font-size: 22px; font-weight: 800; color: var(--color-navbar);">—</span>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; border-top: 1px dashed var(--card-border); padding-top: 15px;">
+                                    <!-- System Recommendation -->
+                                    <div style="display: flex; flex-direction: column; justify-content: center;">
+                                        <span style="font-size: 12.5px; font-weight: bold; color: var(--text-muted);">System Recommendation:</span>
+                                        <span id="rec-display-{{ screening.id }}" style="font-size: 16px; font-weight: 800; color: var(--color-primary);">—</span>
+                                    </div>
+                                    <!-- Final Recommendation Choice (Accept/Change) -->
+                                    <div>
+                                        <label style="font-weight: bold; color: var(--color-navbar); font-size: 12.5px; display: block; margin-bottom: 5px;">Trainer's Recommendation (Goal):</label>
+                                        <select id="goal-select-{{ screening.id }}" name="goal" class="form-control" required style="width: 100%;">
+                                            <option value="">-- Select Goal Plan --</option>
+                                            <option value="Weight Loss" {% if screening.goal == 'Weight Loss' %}selected{% endif %}>Weight Loss</option>
+                                            <option value="Muscle Gain" {% if screening.goal == 'Muscle Gain' %}selected{% endif %}>Muscle Gain</option>
+                                            <option value="General Fitness" {% if screening.goal == 'General Fitness' %}selected{% endif %}>General Fitness</option>
+                                            <option value="Strength Training" {% if screening.goal == 'Strength Training' %}selected{% endif %}>Strength Training</option>
+                                            <option value="Endurance" {% if screening.goal == 'Endurance' %}selected{% endif %}>Endurance</option>
+                                            <option value="Rehabilitation" {% if screening.goal == 'Rehabilitation' %}selected{% endif %}>Rehabilitation</option>
+                                            <option value="Senior Fitness" {% if screening.goal == 'Senior Fitness' %}selected{% endif %}>Senior Fitness</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div style="border-top: 1px dashed var(--card-border); padding-top: 15px;">
+                                    <label style="font-weight: bold; color: var(--color-navbar); font-size: 12.5px; display: block; margin-bottom: 5px;">Physical Assessment Notes (Trainer Notes):</label>
+                                    <textarea name="trainer_notes" rows="3" class="form-control" placeholder="Add recommendations, risk levels, or details of the physical assessment here..." required style="width: 100%; border: 1px solid var(--card-border); border-radius: 6px; padding: 10px;">{{ screening.trainer_notes|default:'' }}</textarea>
+                                </div>
+
+                                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 5px;">
+                                    <a href="{% url 'reschedule-screening' screening.id %}" class="btn btn-secondary" style="padding: 6px 14px; font-size: 13px; text-decoration: none;">Reschedule</a>
+                                    <button type="submit" class="btn btn-success" style="padding: 6px 16px; font-size: 13px; font-weight: bold; background-color: var(--color-success); border-color: var(--color-success); color: white;">Complete Screening</button>
+                                </div>
+                            </form>
+                        {% else %}
+                            <div>
+                                <h5 style="margin: 0 0 6px 0; color: var(--color-navbar); font-weight: 700; font-size: 13px; text-transform: uppercase;">Trainer Physical Assessment Notes</h5>
+                                <p style="background-color: var(--card-bg-gray); padding: 10px; border-radius: 6px; margin: 0; font-style: italic;">
+                                    {{ screening.trainer_notes|default:"No notes recorded during this screening." }}
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p style="color: var(--text-muted); font-style: italic; margin: 0; padding: 10px 0;">No health screenings registered in this category.</p>
+{% endif %}
+
+<script>
+function calculateBmiAndRecommend(screeningId) {
+    const heightInput = document.getElementById("height-input-" + screeningId);
+    const weightInput = document.getElementById("weight-input-" + screeningId);
+    const bmiDisplay = document.getElementById("bmi-display-" + screeningId);
+    const recDisplay = document.getElementById("rec-display-" + screeningId);
+    const goalSelect = document.getElementById("goal-select-" + screeningId);
+
+    if (!heightInput || !weightInput) return;
+
+    const height = parseFloat(heightInput.value);
+    const weight = parseFloat(weightInput.value);
+
+    if (height > 0 && weight > 0) {
+        const heightM = height / 100;
+        const bmi = (weight / (heightM * heightM)).toFixed(1);
+        bmiDisplay.textContent = bmi;
+
+        let recommendation = "";
+        let goalValue = "";
+
+        if (bmi < 18.5) {
+            recommendation = "Muscle Gain";
+            goalValue = "Muscle Gain";
+        } else if (bmi >= 18.5 && bmi <= 24.9) {
+            recommendation = "General Fitness";
+            goalValue = "General Fitness";
+        } else if (bmi >= 25 && bmi <= 29.9) {
+            recommendation = "Weight Loss";
+            goalValue = "Weight Loss";
+        } else {
+            recommendation = "Weight Loss + Cardio";
+            goalValue = "Weight Loss";
+        }
+
+        recDisplay.textContent = recommendation;
+        if (goalSelect && !goalSelect.getAttribute('data-dirty')) {
+            goalSelect.value = goalValue;
+        }
+    } else {
+        bmiDisplay.textContent = "—";
+        recDisplay.textContent = "—";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll("select[id^='goal-select-']").forEach(function(select) {
+        select.addEventListener("change", function() {
+            select.setAttribute('data-dirty', 'true');
+        });
+    });
+
+    document.querySelectorAll("input[id^='height-input-']").forEach(function(heightInput) {
+        const screeningId = heightInput.id.replace("height-input-", "");
+        calculateBmiAndRecommend(screeningId);
+    });
+});
+</script>

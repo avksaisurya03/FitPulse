@@ -1,27 +1,27 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.models import User
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth import authenticate, login, logout, get_user_model
+from django.views import View
 from django.contrib import messages
-from django.urls import reverse
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from members.forms import UserForm, MemberForm
+from accounts.forms import UserForm
+from members.forms import MemberForm
 
-class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    def test_func(self):
-        return self.request.user.is_authenticated and self.request.user.is_staff
+User = get_user_model()
 
-def login_view(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard-redirect')
+class UserLoginView(View):
+    template_name = 'accounts/login.html'
 
-    if request.method == 'POST':
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('dashboard-redirect')
+        return render(request, self.template_name)
+
+    def post(self, request, *args, **kwargs):
         username = request.POST.get('username')
         password = request.POST.get('password')
 
         if not username or not password:
             messages.error(request, 'Both username and password are required.')
-            return render(request, 'accounts/login.html')
+            return render(request, self.template_name)
 
         user = authenticate(request, username=username, password=password)
         if user is not None:
@@ -30,19 +30,28 @@ def login_view(request):
             return redirect('dashboard-redirect')
         else:
             messages.error(request, 'Invalid username or password.')
+            
+        return render(request, self.template_name)
 
-    return render(request, 'accounts/login.html')
 
-def register_view(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard-redirect')
+class UserRegisterView(View):
+    template_name = 'accounts/register.html'
 
-    if request.method == 'POST':
+    def get(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect('dashboard-redirect')
+        user_form = UserForm()
+        member_form = MemberForm()
+        return render(request, self.template_name, {
+            'user_form': user_form,
+            'member_form': member_form
+        })
+
+    def post(self, request, *args, **kwargs):
         user_form = UserForm(request.POST)
         member_form = MemberForm(request.POST, request.FILES)
 
         if user_form.is_valid() and member_form.is_valid():
-            
             user = user_form.save(commit=False)
             user.set_password(user_form.cleaned_data['password'])
             user.save()
@@ -54,20 +63,20 @@ def register_view(request):
             login(request, user)
             messages.success(request, "Registration successful! Welcome to FitPulse.")
             return redirect('dashboard-redirect')
-    else:
-        user_form = UserForm()
-        member_form = MemberForm()
 
-    return render(request, 'accounts/register.html', {
-        'user_form': user_form,
-        'member_form': member_form
-    })
+        return render(request, self.template_name, {
+            'user_form': user_form,
+            'member_form': member_form
+        })
 
-def logout_view(request):
-    logout(request)
-    messages.success(request, "Logged out successfully.")
-    return redirect("login")
 
-@login_required(login_url="login")
-def dashboard_view(request):
-    return redirect('dashboard-redirect')
+class UserLogoutView(View):
+    def get(self, request, *args, **kwargs):
+        logout(request)
+        messages.success(request, "Logged out successfully.")
+        return redirect("login")
+
+    def post(self, request, *args, **kwargs):
+        logout(request)
+        messages.success(request, "Logged out successfully.")
+        return redirect("login")

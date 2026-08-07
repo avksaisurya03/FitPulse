@@ -2,9 +2,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path("dashboard/", views.trainer_dashboard_view, name="trainer-dashboard"),
-    path("members/<int:pk>/", views.trainer_member_detail_view, name="trainer-member-detail"),
-    path("members/<int:pk>/remark/", views.add_trainer_remark_view, name="add-trainer-remark"),
+    path("dashboard/", views.TrainerDashboardView.as_view(), name="trainer-dashboard"),
+    path("members/<int:pk>/", views.TrainerMemberDetailView.as_view(), name="trainer-member-detail"),
+    path("members/<int:pk>/remark/", views.AddTrainerRemarkView.as_view(), name="add-trainer-remark"),
     
     path("", views.TrainerListView.as_view(), name="trainer-home"),
     path("create/", views.TrainerCreateView.as_view(), name="trainer-create"),

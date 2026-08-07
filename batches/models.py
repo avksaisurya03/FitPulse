@@ -1,9 +1,9 @@
 from django.db import models
-from plans.models import FitnessPlan
+from core.choices.plan import PlanType
 
 class BatchSchedule(models.Model):
     batch_name = models.CharField(max_length=100)
-    fitness_plan = models.ForeignKey(FitnessPlan, on_delete=models.CASCADE, related_name="batches")
+    fitness_plan = models.ForeignKey('plans.FitnessPlan', on_delete=models.CASCADE, related_name="batches")
     trainer = models.ForeignKey('trainers.FitnessTrainer', on_delete=models.SET_NULL, null=True, blank=True, related_name="batches")
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
@@ -20,7 +20,7 @@ class BatchSchedule(models.Model):
     @property
     def is_premium_batch(self):
         if self.fitness_plan:
-            return self.fitness_plan.plan_type == 'Premium'
+            return self.fitness_plan.plan_type == PlanType.PREMIUM
         return False
 
     @property

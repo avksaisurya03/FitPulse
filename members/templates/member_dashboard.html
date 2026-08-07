@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
-<!-- Dashboard Hero Row -->
-<section class="hero-section" style="padding: 30px 20px; border-radius: 12px; margin-bottom: 24px; background: linear-gradient(135deg, var(--color-navbar) 0%, var(--accent-blue) 100%);">
-    <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 800;">Welcome back, {{ user.first_name|default:user.username }}!</h1>
-    <p class="hero-subtitle" style="color: rgba(255, 255, 255, 0.85); margin: 8px 0 0 0; font-size: 14px;">Track your fitness progress, book health screenings, and scan your check-in code at the reception.</p>
+<section class="hero-section">
+    <h1>Welcome back, {{ user.first_name|default:user.username }}!</h1>
+    <p class="hero-subtitle">Track your fitness progress, book health screenings, and scan your check-in code at the reception.</p>
 </section>
 
 <!-- Notifications & Alerts Panel -->
@@ -113,15 +112,15 @@
                         </span>
                     </div>
                     <!-- Step 2 -->
-                    <div style="padding: 15px; background-color: var(--card-bg-gray); border-radius: 8px; border: 1px solid {% if screening.status == 'Completed' or screening.status == 'Approved' %}var(--accent-teal){% elif screening %}var(--color-primary){% else %}var(--card-border){% endif %};">
+                    <div style="padding: 15px; background-color: var(--card-bg-gray); border-radius: 8px; border: 1px solid {% if screening.status == 'COMPLETED' %}var(--accent-teal){% elif screening %}var(--color-primary){% else %}var(--card-border){% endif %};">
                         <div style="font-size: 24px; margin-bottom: 8px;">🩺</div>
                         <h4 style="margin: 0 0 4px 0; font-size: 14px; font-weight: bold; color: var(--color-navbar);">2. Health Screening</h4>
                         <span style="font-size: 12px; color: var(--text-muted);">
-                            {% if screening %}Status: {{ screening.status }}{% else %}❌ Unscheduled{% endif %}
+                            {% if screening %}Status: {{ screening.get_status_display }}{% else %}❌ Unscheduled{% endif %}
                         </span>
                     </div>
                     <!-- Step 3 -->
-                    <div style="padding: 15px; background-color: var(--card-bg-gray); border-radius: 8px; border: 1px solid var(--card-border);">
+                    <div style="padding: 15px; background-color: var(--card-bg-gray); border-radius: 8px; border: 1px solid {% if screening.status == 'COMPLETED' %}var(--color-primary){% else %}var(--card-border){% endif %};">
                         <div style="font-size: 24px; margin-bottom: 8px;">💳</div>
                         <h4 style="margin: 0 0 4px 0; font-size: 14px; font-weight: bold; color: var(--color-navbar);">3. Payment</h4>
                         <span style="font-size: 12px; color: var(--text-muted);">Enrolls Plan</span>
@@ -131,13 +130,55 @@
                 {% if not screening %}
                     <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">Book a health screening with our trainers to activate your membership path.</p>
                     <a href="{% url 'book-screening' %}" class="btn btn-primary" style="padding: 12px 24px; font-weight: bold; text-decoration: none;">Book Screening Slot</a>
-                {% elif screening.status == 'Booked' %}
-                    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">Your screening is booked for <strong>{{ screening.slot.date }}</strong> at <strong>{{ screening.slot.time|time:"i:M A" }}</strong>. Please visit the reception for screening.</p>
-                {% elif screening.status == 'Approved' or screening.status == 'Completed' %}
-                    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">🎉 Your health screening is successfully completed! You are authorized to enroll.</p>
-                    <a href="{% url 'plan-home' %}" class="btn btn-primary" style="padding: 12px 24px; font-weight: bold; text-decoration: none;">Browse Fitness Plans & Enroll</a>
-                {% elif screening.status == 'Rejected' %}
-                    <p style="color: #ef4444; margin-bottom: 20px; font-size: 15px;">Your health screening was rejected. Please contact the administrator.</p>
+                {% elif screening.status == 'PENDING' %}
+                    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">Your screening is booked for <strong>{{ screening.slot.date }}</strong> at <strong>{{ screening.slot.time|time:"h:i A" }}</strong>. Waiting for trainer approval.</p>
+                {% elif screening.status == 'APPROVED' %}
+                    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">Your screening has been <strong>Approved</strong>! Please attend your session on <strong>{{ screening.slot.date }}</strong> at <strong>{{ screening.slot.time|time:"h:i A" }}</strong>.</p>
+                {% elif screening.status == 'IN_PROGRESS' %}
+                    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">Your <strong>Physical Assessment Session</strong> is currently <strong>In Progress</strong> with trainer <strong>{{ screening.slot.trainer.trainer_name }}</strong>.</p>
+                {% elif screening.status == 'RESCHEDULED' %}
+                    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 15px;">Your screening was marked as <strong>Rescheduled</strong>. Please contact reception or choose a new slot.</p>
+                    <a href="{% url 'book-screening' %}" class="btn btn-primary" style="padding: 12px 24px; font-weight: bold; text-decoration: none;">Choose New Slot</a>
+                {% elif screening.status == 'COMPLETED' %}
+                    <div style="max-width: 600px; margin: 0 auto 20px auto; background: #ffffff; border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; text-align: left; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--card-border); padding-bottom: 10px; margin-bottom: 15px;">
+                            <h4 style="margin: 0; color: var(--color-navbar); font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px;">🩺 Physical Assessment</h4>
+                            <span style="background-color: #dcfce7; color: #166534; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
+                                ✔ Completed
+                            </span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 15px;">
+                            <div style="background-color: var(--card-bg-gray); padding: 10px; border-radius: 6px; text-align: center;">
+                                <span style="font-size: 10.5px; text-transform: uppercase; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 3px;">Weight / Height</span>
+                                <strong style="font-size: 13px; color: var(--text-main);">{{ screening.weight|default_if_none:"--" }} kg / {{ screening.height|default_if_none:"--" }} cm</strong>
+                            </div>
+                            <div style="background-color: var(--card-bg-gray); padding: 10px; border-radius: 6px; text-align: center;">
+                                <span style="font-size: 10.5px; text-transform: uppercase; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 3px;">Calculated BMI</span>
+                                <strong style="font-size: 14.5px; color: var(--color-primary);">{{ member.bmi|default:"--" }}</strong>
+                            </div>
+                            <div style="background-color: var(--card-bg-gray); padding: 10px; border-radius: 6px; text-align: center;">
+                                <span style="font-size: 10.5px; text-transform: uppercase; font-weight: bold; color: var(--text-muted); display: block; margin-bottom: 3px;">Recommended Plan</span>
+                                <strong style="font-size: 13.5px; color: var(--accent-teal); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ screening.get_goal_display|default:"--" }}</strong>
+                            </div>
+                        </div>
+
+                        {% if screening.trainer_notes %}
+                            <div style="background: #f8fafc; border-left: 4px solid var(--color-primary); padding: 12px; border-radius: 6px; margin-bottom: 15px;">
+                                <strong style="display: block; font-size: 12px; color: var(--color-navbar); margin-bottom: 4px; text-transform: uppercase; font-weight: bold;">Trainer Feedback:</strong>
+                                <span style="font-size: 13.5px; font-style: italic; color: var(--text-main);">"{{ screening.trainer_notes }}"</span>
+                            </div>
+                        {% endif %}
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed var(--card-border); padding-top: 12px; margin-bottom: 15px; font-size: 12.5px;">
+                            <span style="color: var(--text-muted); font-weight: bold;">Next Scheduled Assessment:</span>
+                            <span style="font-weight: 800; color: var(--color-navbar);">After 30 Days 📅</span>
+                        </div>
+
+                        <a href="{% url 'plan-home' %}" class="btn btn-warning" style="width: 100%; display: block; padding: 12px; font-weight: bold; text-align: center; text-decoration: none; border-radius: 6px; box-sizing: border-box;">Browse Fitness Plans & Enroll Now</a>
+                    </div>
+                {% elif screening.status == 'REJECTED' %}
+                    <p style="color: #ef4444; margin-bottom: 20px; font-size: 15px;">Your health screening was rejected. Please contact the administrator or rebook a slot.</p>
                     <a href="{% url 'book-screening' %}" class="btn btn-primary" style="padding: 12px 24px; font-weight: bold; text-decoration: none;">Rebook Slot</a>
                 {% endif %}
             </div>
@@ -205,6 +246,10 @@
             
             <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 8px;">
+                    <span style="color: var(--text-muted); font-size: 13.5px;">Age:</span>
+                    <span style="font-weight: bold; color: var(--text-main);">{{ member.age|default:"--" }} Yrs</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); padding-bottom: 8px;">
                     <span style="color: var(--text-muted); font-size: 13.5px;">Weight:</span>
                     <span style="font-weight: bold; color: var(--text-main);">{{ member.weight|default:"--" }} kg</span>
                 </div>
@@ -259,22 +304,62 @@
 
 <!-- Show My QR Code Modal -->
 <div id="qrModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000;">
-    <div style="background-color: var(--card-bg); padding: 30px; border-radius: 12px; border: 1px solid var(--card-border); text-align: center; max-width: 320px; width: 90%; box-shadow: var(--card-shadow); animation: zoomIn 0.25s ease-out; position: relative;">
+    <div style="background-color: var(--card-bg); padding: 0; border-radius: 16px; border: 2px solid var(--color-primary); text-align: center; max-width: 340px; width: 90%; box-shadow: var(--card-shadow); animation: zoomIn 0.25s ease-out; position: relative; overflow: hidden;">
         <!-- Close trigger -->
-        <span onclick="closeQrModal()" style="position: absolute; top: 12px; right: 15px; font-size: 20px; font-weight: bold; color: var(--text-muted); cursor: pointer;">&times;</span>
+        <span onclick="closeQrModal()" style="position: absolute; top: 12px; right: 15px; font-size: 24px; font-weight: bold; color: white; cursor: pointer; z-index: 10;">&times;</span>
         
-        <h3 style="color: var(--color-navbar); margin-top: 0; margin-bottom: 15px; font-size: 18px; font-weight: 800;">My Check-In QR Code</h3>
-        
-        <!-- Render secure random token QR image -->
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ member.qr_token }}" alt="Check-in QR" style="display: block; margin: 0 auto 15px auto; border: 4px solid var(--card-border); border-radius: 8px;">
-        
-        <p style="margin: 0; font-family: monospace; font-size: 14px; font-weight: 800; color: var(--color-primary); letter-spacing: 0.5px;">
-            {{ member.qr_token }}
-        </p>
-        
-        <p style="margin: 8px 0 0 0; font-size: 12px; color: var(--text-muted);">
-            Show this QR code at reception to check-in.
-        </p>
+        <!-- Card Header -->
+        <div style="background-color: var(--color-navbar); padding: 18px 20px; color: white; text-align: left; border-bottom: 3px solid var(--color-primary);">
+            <div style="font-weight: 900; font-size: 18px; letter-spacing: 1px; display: flex; align-items: center; gap: 6px;">
+                ⚡ FitPulse Gym
+            </div>
+            <div style="font-size: 11px; text-transform: uppercase; font-weight: bold; opacity: 0.8; margin-top: 2px;">
+                Official Membership Card
+            </div>
+        </div>
+
+        <!-- Card Body -->
+        <div style="padding: 24px 20px;">
+            <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 20px;">
+                <!-- User Name -->
+                <span style="font-size: 18px; font-weight: 800; color: var(--text-main); margin-bottom: 4px;">
+                    {{ user.get_full_name|default:user.username }}
+                </span>
+                
+                <!-- Membership ID -->
+                <span style="font-size: 11px; font-weight: bold; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px;">Membership ID</span>
+                <span style="font-family: monospace; font-size: 15px; font-weight: 800; color: var(--color-primary); background: #fffbeb; border: 1px dashed #f59e0b; padding: 4px 12px; border-radius: 6px; margin-bottom: 15px;">
+                    {{ member.qr_token }}
+                </span>
+            </div>
+
+            <!-- Membership details grid inside Card -->
+            <div style="width: 100%; border: 1px solid var(--card-border); border-radius: 8px; background: var(--card-bg-gray); padding: 12px; margin-bottom: 20px; box-sizing: border-box; text-align: left; display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted); font-weight: 600;">Plan:</span>
+                    <strong style="color: var(--text-main);">{{ active_membership.fitness_plan.plan_name }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted); font-weight: 600;">Trainer:</span>
+                    <strong style="color: var(--text-main);">{{ active_membership.trainer.trainer_name|default:"Unassigned" }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted); font-weight: 600;">Batch:</span>
+                    <strong style="color: var(--text-main);">{{ active_membership.batch.batch_name }} ({{ active_membership.batch.timing }})</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-top: 1px dashed var(--card-border); padding-top: 6px;">
+                    <span style="color: var(--text-muted); font-weight: 600;">Expires:</span>
+                    <strong style="color: var(--color-primary);">{{ active_membership.end_date|date:"d-b-Y" }}</strong>
+                </div>
+            </div>
+
+            <!-- Render secure random token QR image -->
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ member.qr_token }}" alt="Check-in QR" style="display: block; margin: 0 auto 15px auto; border: 4px solid var(--card-border); border-radius: 8px; background: white; padding: 8px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);">
+            
+            <div style="background-color: var(--card-bg-gray); padding: 10px; border-radius: 6px; font-size: 12px; color: var(--text-muted); line-height: 1.4;">
+                📲 <strong>Entrance Scan Required:</strong> Scan this card at the reception scanner to check-in.
+            </div>
+        </div>
     </div>
 </div>
 

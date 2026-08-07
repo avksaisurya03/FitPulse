@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.urls import reverse_lazy
 from .models import BatchSchedule
 from .forms import BatchScheduleForm
-from accounts.views import StaffRequiredMixin
+from core.mixins import StaffRequiredMixin
 
 class BatchScheduleListView(StaffRequiredMixin, ListView):
     model = BatchSchedule
@@ -21,7 +21,7 @@ class BatchScheduleDetailView(StaffRequiredMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         batch = self.get_object()
-        context['active_memberships'] = batch.memberships.filter(status='Active').select_related(
+        context['active_memberships'] = batch.memberships.filter(status='ACTIVE').select_related(
             'member__user', 'trainer'
         )
         return context

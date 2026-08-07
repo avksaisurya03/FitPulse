@@ -12,4 +12,33 @@
         </div>
     </form>
 </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const createNewUserCheckbox = document.querySelector("#id_create_new_user");
+    const linkUserParagraph = document.querySelector("#id_user") ? document.querySelector("#id_user").closest("p") : null;
+    const usernameParagraph = document.querySelector("#id_username") ? document.querySelector("#id_username").closest("p") : null;
+    const emailParagraph = document.querySelector("#id_email") ? document.querySelector("#id_email").closest("p") : null;
+    const passwordParagraph = document.querySelector("#id_password") ? document.querySelector("#id_password").closest("p") : null;
+
+    function toggleFields() {
+        if (createNewUserCheckbox && createNewUserCheckbox.checked) {
+            if (linkUserParagraph) linkUserParagraph.style.display = "none";
+            if (usernameParagraph) usernameParagraph.style.display = "block";
+            if (emailParagraph) emailParagraph.style.display = "block";
+            if (passwordParagraph) passwordParagraph.style.display = "block";
+        } else {
+            if (linkUserParagraph) linkUserParagraph.style.display = "block";
+            if (usernameParagraph) usernameParagraph.style.display = "none";
+            if (emailParagraph) emailParagraph.style.display = "none";
+            if (passwordParagraph) passwordParagraph.style.display = "none";
+        }
+    }
+
+    if (createNewUserCheckbox) {
+        createNewUserCheckbox.addEventListener("change", toggleFields);
+        toggleFields();
+    }
+});
+</script>
 {% endblock %}

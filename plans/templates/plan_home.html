@@ -55,18 +55,20 @@
                 {% endif %}
                 
                 {% if user.is_authenticated %}
-                    {% if not user.is_staff %}
+                    {% if not user.is_staff and not user.trainer %}
                         {% if plan.id in enrolled_plan_ids %}
-                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px; cursor: not-allowed;" disabled>Enrolled</button>
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px; background-color: #e2e8f0; border: 1px solid #cbd5e1; color: #94a3b8; cursor: not-allowed;" disabled>Enrolled</button>
+                        {% elif enrolled_plan_ids %}
+                            <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px; background-color: #e2e8f0; border: 1px solid #cbd5e1; color: #94a3b8; cursor: not-allowed;" disabled>Enroll Now</button>
                         {% else %}
-                            <a href="{% url 'available-batches-list' %}?plan={{ plan.id }}" class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;">Enroll Now</a>
+                            <a href="{% url 'available-batches-list' %}?plan={{ plan.id }}" class="btn btn-warning" style="padding: 6px 12px; font-size: 13px; font-weight: bold; background-color: #f59e0b; border: 1px solid #d97706; color: white;">Enroll Now</a>
                         {% endif %}
-                    {% else %}
+                    {% elif user.is_staff %}
                         <a href="{% url 'plan-update' plan.pk %}" class="btn btn-secondary" style="padding: 6px 12px; font-size: 13px;">Edit</a>
                         <a href="{% url 'plan-delete' plan.pk %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;">Delete</a>
                     {% endif %}
                 {% else %}
-                    <a href="#" onclick="showGuestModal(); return false;" class="btn btn-primary" style="padding: 6px 12px; font-size: 13px;">Enroll Now</a>
+                    <a href="#" onclick="showGuestModal(); return false;" class="btn btn-warning" style="padding: 6px 12px; font-size: 13px;">Enroll Now</a>
                 {% endif %}
             </div>
         </div>

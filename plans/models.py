@@ -1,29 +1,28 @@
 from django.db import models
-from workouts.models import WorkoutCategory
-from trainers.models import FitnessTrainer
+from core.choices.plan import PlanType
 
 class FitnessPlan(models.Model):
-    PLAN_TYPES = [
-        ('Regular', 'Regular Plan'),
-        ('Premium', 'Premium Plan (Personal Trainer)'),
-    ]
     plan_name = models.CharField(max_length=100)
-    plan_type = models.CharField(max_length=10, choices=PLAN_TYPES, default='Regular')
+    plan_type = models.CharField(
+        max_length=10, 
+        choices=PlanType.choices, 
+        default=PlanType.REGULAR
+    )
     description = models.TextField()
     fee = models.PositiveIntegerField(help_text="Fee in ₹")
-    duration = models.PositiveIntegerField(help_text="Total Duration (Hours)")
-    workout_categories = models.ManyToManyField(WorkoutCategory, related_name="plans")
-    trainers = models.ManyToManyField(FitnessTrainer, related_name="plans")
+    duration = models.PositiveIntegerField(default=0, help_text="Total Duration (Hours)")
+    workout_categories = models.ManyToManyField('workouts.WorkoutCategory', related_name="plans")
+    trainers = models.ManyToManyField('trainers.FitnessTrainer', related_name="plans")
     plan_image = models.ImageField(upload_to="plans/", blank=True, null=True)
     pdf_brochure = models.FileField(upload_to="brochures/", blank=True, null=True)
 
     @property
     def hours_per_day(self):
-        return 2.0 if self.plan_type == 'Premium' else 1.5
+        return 2.0 if self.plan_type == PlanType.PREMIUM else 1.5
 
     @property
     def days_per_week(self):
-        return 4 if self.plan_type == 'Premium' else 6
+        return 4 if self.plan_type == PlanType.PREMIUM else 6
 
     @property
     def calculated_training_days(self):
@@ -63,7 +62,7 @@ def update_plan_duration_m2m(sender, instance, action, **kwargs):
             instance.duration = total
             instance.save(update_fields=['duration'])
 
-@receiver(post_save, sender=WorkoutCategory)
+@receiver(post_save, sender='workouts.WorkoutCategory')
 def update_plans_on_workout_duration_change(sender, instance, **kwargs):
     for plan in instance.plans.all():
         total = sum(cat.duration for cat in plan.workout_categories.all())

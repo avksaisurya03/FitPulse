@@ -28,8 +28,11 @@ urlpatterns = [
     path('trainers/', include('trainers.urls')),
     path('plans/', include('plans.urls')),
     path('batches/', include('batches.urls')),
-    path('members/',include('members.urls')),
+    path('members/', include('members.urls')),
     path('accounts/', include('accounts.urls')),
+    path('attendance/', include('attendance.urls')),
+    path('screenings/', include('screenings.urls')),
+    path('payments/', include('payments.urls')),
 ]
 if settings.DEBUG:
     urlpatterns += static(

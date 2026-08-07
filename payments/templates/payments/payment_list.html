@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="content-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h1 class="page-title">Payment History Logs</h1>
+    <a href="{% url 'admin-dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 24px; border-radius: 12px; box-shadow: var(--card-shadow);">
+    {% if payments %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--card-border);">
+                        <th style="padding: 12px 10px; color: var(--color-navbar); font-weight: 800; font-size: 14px;">Date</th>
+                        <th style="padding: 12px 10px; color: var(--color-navbar); font-weight: 800; font-size: 14px;">Member</th>
+                        <th style="padding: 12px 10px; color: var(--color-navbar); font-weight: 800; font-size: 14px;">Fitness Plan</th>
+                        <th style="padding: 12px 10px; color: var(--color-navbar); font-weight: 800; font-size: 14px;">Amount</th>
+                        <th style="padding: 12px 10px; color: var(--color-navbar); font-weight: 800; font-size: 14px;">Method</th>
+                        <th style="padding: 12px 10px; color: var(--color-navbar); font-weight: 800; font-size: 14px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                        <tr style="border-bottom: 1px solid var(--card-border); transition: background-color 0.2s ease;">
+                            <td style="padding: 12px 10px; font-size: 14px; color: var(--text-muted);">
+                                {{ payment.payment_date|date:"j M Y, P" }}
+                            </td>
+                            <td style="padding: 12px 10px; font-size: 14px; font-weight: 800;">
+                                <a href="{% url 'admin-member-detail' payment.member.id %}" style="text-decoration: none; color: var(--color-primary);">
+                                    {{ payment.member.user.first_name|default:payment.member.user.username }}
+                                </a>
+                            </td>
+                            <td style="padding: 12px 10px; font-size: 14px; color: var(--text-main); font-weight: 700;">
+                                {{ payment.membership.fitness_plan.plan_name|default:"Enrollment Fee" }}
+                            </td>
+                            <td style="padding: 12px 10px; font-size: 14px; font-weight: 800; color: var(--accent-teal);">
+                                ₹{{ payment.amount }}
+                            </td>
+                            <td style="padding: 12px 10px; font-size: 14px; color: var(--text-main);">
+                                {{ payment.payment_method }}
+                            </td>
+                            <td style="padding: 12px 10px; font-size: 14px;">
+                                {% if payment.payment_status == 'Paid' %}
+                                    <span class="item-badge" style="background-color: var(--accent-teal); color: white; padding: 4px 8px; font-size: 11px; border-radius: 4px; font-weight: bold;">
+                                        {{ payment.payment_status }}
+                                    </span>
+                                {% else %}
+                                    <span class="item-badge" style="background-color: #ef4444; color: white; padding: 4px 8px; font-size: 11px; border-radius: 4px; font-weight: bold;">
+                                        {{ payment.payment_status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: var(--text-muted); font-style: italic; margin: 0; text-align: center; padding: 20px;">No gym payments logged in the database yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

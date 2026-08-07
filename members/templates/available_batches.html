@@ -82,13 +82,19 @@
                 </span>
                 
                 {% if user.is_authenticated %}
-                    {% if batch.fitness_plan_id in enrolled_plan_ids %}
-                        <button class="btn btn-secondary" style="width: 100%; cursor: not-allowed; padding: 12px;" disabled>Already Enrolled</button>
+                    {% if user.is_staff or user.trainer %}
+                        <span style="font-size: 13px; color: var(--text-muted); text-align: center; font-style: italic;">Role: {% if user.is_staff %}Admin{% else %}Trainer{% endif %} View</span>
                     {% else %}
-                        <a href="{% url 'enroll-plan' batch.id %}" class="btn btn-primary" style="width: 100%; padding: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;">Enroll Now &rarr;</a>
+                        {% if batch.fitness_plan_id in enrolled_plan_ids %}
+                            <button class="btn btn-secondary" style="width: 100%; cursor: not-allowed; padding: 12px; background-color: #e2e8f0; border: 1px solid #cbd5e1; color: #94a3b8;" disabled>Already Enrolled</button>
+                        {% elif enrolled_plan_ids %}
+                            <button class="btn btn-secondary" style="width: 100%; cursor: not-allowed; padding: 12px; background-color: #e2e8f0; border: 1px solid #cbd5e1; color: #94a3b8;" disabled>Enroll Now &rarr;</button>
+                        {% else %}
+                            <a href="{% url 'enroll-plan' batch.id %}" class="btn btn-warning" style="width: 100%; padding: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; background-color: #f59e0b; border: 1px solid #d97706; color: white;">Enroll Now &rarr;</a>
+                        {% endif %}
                     {% endif %}
                 {% else %}
-                    <a href="#" onclick="showGuestModal(); return false;" class="btn btn-primary" style="width: 100%; padding: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;">Enroll Now &rarr;</a>
+                    <a href="#" onclick="showGuestModal(); return false;" class="btn btn-warning" style="width: 100%; padding: 12px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;">Enroll Now &rarr;</a>
                 {% endif %}
                 
                 {% if batch.fitness_plan.pdf_brochure %}

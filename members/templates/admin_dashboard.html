@@ -1,60 +1,60 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="hero-section" style="padding: 30px 20px; border-radius: 12px; margin-bottom: 24px; background: linear-gradient(135deg, var(--color-navbar) 0%, var(--accent-blue) 100%);">
-    <h1 style="color: white; margin: 0; font-size: 28px; font-weight: 800;">Admin Dashboard</h1>
-    <p style="color: rgba(255, 255, 255, 0.85); margin: 8px 0 0 0; font-size: 14px;">Monitor key stats, coordinate workout configurations, schedule batches, track revenues, and manage member profiles.</p>
+<section class="hero-section">
+    <h1>Admin Dashboard</h1>
+    <p class="hero-subtitle">Monitor key stats, coordinate workout configurations, schedule batches, track revenues, and manage member profiles.</p>
 </section>
 
 <!-- Overview Statistics Grid -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 30px;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 30px;">
     <!-- Card 1: Revenue -->
-    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+    <div class="stat-card stat-card-blue">
         <span style="font-size: 20px;">💰</span>
         <h4 style="margin: 6px 0 4px 0; color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: bold;">Total Revenue</h4>
-        <h2 style="margin: 0; color: var(--accent-teal); font-size: 22px; font-weight: 800;">₹{{ total_revenue }}</h2>
+        <h2 style="margin: 0; color: var(--color-primary); font-size: 22px; font-weight: 800;">₹{{ total_revenue }}</h2>
     </div>
     
     <!-- Card 2: Today's Joining -->
-    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+    <div class="stat-card stat-card-teal">
         <span style="font-size: 20px;">👥</span>
         <h4 style="margin: 6px 0 4px 0; color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: bold;">Today's Joining</h4>
-        <h2 style="margin: 0; color: var(--color-navbar); font-size: 22px; font-weight: 800;">{{ todays_joining }}</h2>
+        <h2 style="margin: 0; color: var(--text-main); font-size: 22px; font-weight: 800;">{{ todays_joining }}</h2>
     </div>
 
     <!-- Card 3: Pending Health Screenings -->
-    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+    <div class="stat-card stat-card-orange">
         <span style="font-size: 20px;">🩺</span>
         <h4 style="margin: 6px 0 4px 0; color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: bold;">Pending Screenings</h4>
-        <h2 style="margin: 0; color: #f59e0b; font-size: 22px; font-weight: 800;">{{ pending_screenings_count }}</h2>
+        <h2 style="margin: 0; color: var(--color-warning); font-size: 22px; font-weight: 800;">{{ pending_screenings_count }}</h2>
     </div>
 
     <!-- Card 4: Attendance % -->
-    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+    <div class="stat-card stat-card-green">
         <span style="font-size: 20px;">✔️</span>
         <h4 style="margin: 6px 0 4px 0; color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: bold;">Attendance %</h4>
-        <h2 style="margin: 0; color: var(--color-primary); font-size: 22px; font-weight: 800;">{{ overall_attendance_rate }}%</h2>
+        <h2 style="margin: 0; color: var(--color-success); font-size: 22px; font-weight: 800;">{{ overall_attendance_rate }}%</h2>
     </div>
 
     <!-- Card 5: Expiring Memberships -->
-    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+    <div class="stat-card stat-card-red">
         <span style="font-size: 20px;">⚠</span>
         <h4 style="margin: 6px 0 4px 0; color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: bold;">Expiring (7d)</h4>
-        <h2 style="margin: 0; color: #ef4444; font-size: 22px; font-weight: 800;">{{ expiring_count }}</h2>
+        <h2 style="margin: 0; color: var(--color-danger); font-size: 22px; font-weight: 800;">{{ expiring_count }}</h2>
     </div>
 
     <!-- Card 6: Trainer Count -->
-    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+    <div class="stat-card stat-card-purple">
         <span style="font-size: 20px;">🤝</span>
         <h4 style="margin: 6px 0 4px 0; color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: bold;">Active Trainers</h4>
-        <h2 style="margin: 0; color: var(--color-navbar); font-size: 22px; font-weight: 800;">{{ total_trainers }}</h2>
+        <h2 style="margin: 0; color: var(--text-main); font-size: 22px; font-weight: 800;">{{ total_trainers }}</h2>
     </div>
 
     <!-- Card 7: Active Members -->
-    <div style="background-color: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 12px; box-shadow: var(--card-shadow); text-align: center;">
+    <div class="stat-card stat-card-teal">
         <span style="font-size: 20px;">🌟</span>
         <h4 style="margin: 6px 0 4px 0; color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; font-weight: bold;">Active Members</h4>
-        <h2 style="margin: 0; color: var(--accent-teal); font-size: 22px; font-weight: 800;">{{ active_members_count }}</h2>
+        <h2 style="margin: 0; color: var(--color-success); font-size: 22px; font-weight: 800;">{{ active_members_count }}</h2>
     </div>
 </div>
 
@@ -113,7 +113,9 @@
                 <a href="{% url 'plan-home' %}" class="btn btn-primary" style="text-align: center; text-decoration: none; font-weight: bold;">📅 Manage Plans</a>
                 <a href="{% url 'batch-home' %}" class="btn btn-primary" style="text-align: center; text-decoration: none; font-weight: bold;">⏱️ Manage Batches</a>
                 <a href="{% url 'admin-members' %}" class="btn btn-primary" style="text-align: center; text-decoration: none; font-weight: bold;">👥 Manage Members</a>
-                <a href="{% url 'admin-reports' %}" class="btn btn-secondary" style="text-align: center; text-decoration: none; font-weight: bold;">📊 View Financial Reports</a>
+                <a href="{% url 'admin-screenings' %}" class="btn btn-primary" style="text-align: center; text-decoration: none; font-weight: bold;">🩺 Manage Screenings</a>
+                <a href="{% url 'admin-reports' %}" class="btn btn-primary" style="text-align: center; text-decoration: none; font-weight: bold;">📊 View Financial Reports</a>
+                <a href="{% url 'payment-list' %}" class="btn btn-primary" style="text-align: center; text-decoration: none; font-weight: bold;">💰 View Payment Logs</a>
             </div>
         </div>
     </div>

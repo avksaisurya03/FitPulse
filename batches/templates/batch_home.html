@@ -7,44 +7,68 @@
 </div>
 
 {% if batches %}
-    <div class="item-list-grid">
+    <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 10px;">
     {% for batch in batches %}
-        <div class="item-card">
-            <div class="item-card-title">
-                <a href="{% url 'batch-detail' batch.pk %}">{{ batch.batch_name }}</a>
-            </div>
-            
-            <div class="item-meta-info">
-                <strong>Plan:</strong> {{ batch.fitness_plan.plan_name }}
-            </div>
-            
-            <div class="item-desc" style="font-size: 13px; line-height: 1.6;">
-                🕒 <strong>Timing:</strong> {{ batch.timing }} ({{ batch.days }})<br>
-                📅 <strong>Start Date:</strong> {{ batch.start_date }}<br>
-                📅 <strong>End Date:</strong> {{ batch.end_date|default:"N/A" }}<br>
-                ⏱️ <strong>Plan Duration:</strong> {{ batch.fitness_plan.calculated_months }} Months<br>
-                ⏱️ <strong>Batch Duration:</strong> {{ batch.batch_duration_days }} Days<br>
-                👥 <strong>Max Slots:</strong> {{ batch.max_members }} Slots
-                
-                <div style="margin-top: 10px;">
-                    <strong>Completion:</strong> {{ batch.completion_percentage }}%
-                    <div class="progress-container">
-                        <div class="progress-fill" data-progress="{{ batch.completion_percentage }}"></div>
+        <div class="batch-schedule-card" style="background-color: var(--card-bg); border: 1px solid var(--card-border); border-left: 5px solid var(--color-primary); border-radius: 12px; padding: 24px; box-shadow: var(--card-shadow); display: grid; grid-template-columns: 2fr 2fr 1.2fr; gap: 24px; align-items: center; box-sizing: border-box; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;">
+            <!-- Column 1: Title, Plan, and Schedule -->
+            <div>
+                <h3 style="margin: 0 0 10px 0; font-size: 19px; font-weight: 800;">
+                    <a href="{% url 'batch-detail' batch.pk %}" style="color: var(--color-navbar); text-decoration: none;">
+                        {{ batch.batch_name }}
+                    </a>
+                </h3>
+                <div style="font-size: 14px; color: var(--text-main); line-height: 1.6;">
+                    <strong style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">Fitness Plan</strong>
+                    <span style="font-weight: 700; color: var(--color-navbar); font-size: 15px;">{{ batch.fitness_plan.plan_name }}</span>
+                    
+                    <div style="margin-top: 8px;">
+                        <span>🕒 <strong>Timing:</strong> {{ batch.timing }}</span><br>
+                        <span>🗓️ <strong>Days:</strong> {{ batch.days }}</span>
                     </div>
                 </div>
             </div>
-            
-            <div class="item-card-actions">
-                <a href="{% url 'batch-update' batch.pk %}" class="btn btn-secondary" style="flex: 1; padding: 8px;">Edit</a>
-                <a href="{% url 'batch-delete' batch.pk %}" class="btn btn-danger" style="flex: 1; padding: 8px;">Delete</a>
+
+            <!-- Column 2: Dates, Durations & Capacity -->
+            <div style="font-size: 13.5px; color: var(--text-main); line-height: 1.6; border-left: 1px solid var(--card-border); padding-left: 20px;">
+                📅 <strong>Start Date:</strong> {{ batch.start_date|date:"j M Y" }}<br>
+                📅 <strong>End Date:</strong> {{ batch.end_date|date:"j M Y"|default:"N/A" }}<br>
+                ⏱️ <strong>Plan Duration:</strong> {{ batch.fitness_plan.calculated_months }} Months<br>
+                ⏱️ <strong>Batch Duration:</strong> {{ batch.batch_duration_days }} Days<br>
+                👥 <strong>Max Slots:</strong> <span style="font-weight: 700; color: var(--color-navbar);">{{ batch.max_members }} Slots</span>
+            </div>
+
+            <!-- Column 3: Completion & Actions -->
+            <div style="display: flex; flex-direction: column; gap: 15px; justify-content: center; border-left: 1px solid var(--card-border); padding-left: 20px; min-height: 100px;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: bold; margin-bottom: 6px; color: var(--text-muted);">
+                        <span>Completion</span>
+                        <span>{{ batch.completion_percentage }}%</span>
+                    </div>
+                    <div class="progress-container" style="margin-top: 0; height: 10px; background-color: #e2e8f0; border-radius: 5px; overflow: hidden; border: none;">
+                        <div class="progress-fill" data-progress="{{ batch.completion_percentage }}" style="width: {{ batch.completion_percentage }}%; background-color: var(--color-primary); height: 100%; transition: width 0.4s ease;"></div>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 8px; margin-top: 5px; width: 100%;">
+                    <a href="{% url 'batch-update' batch.pk %}" class="btn btn-secondary" style="flex: 1; padding: 8px 12px; font-size: 13px; font-weight: bold; text-decoration: none; text-align: center;">Edit</a>
+                    <a href="{% url 'batch-delete' batch.pk %}" class="btn btn-danger" style="flex: 1; padding: 8px 12px; font-size: 13px; font-weight: bold; text-decoration: none; text-align: center;" onclick="return confirm('Are you sure you want to delete this batch?');">Delete</a>
+                </div>
             </div>
         </div>
     {% endfor %}
     </div>
 {% else %}
-    <div class="module-card" style="text-align: center; padding: 40px;">
-        <p>No batches scheduled yet. Create your first batch schedule!</p>
+    <div class="module-card" style="text-align: center; padding: 40px; width: 100%;">
+        <p style="color: var(--text-muted); font-style: italic; margin-bottom: 20px;">No batches scheduled yet. Create your first batch schedule!</p>
         <a href="{% url 'batch-create' %}" class="btn btn-primary" style="align-self: center;">Create First Batch</a>
     </div>
 {% endif %}
+
+<style>
+.batch-schedule-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--card-shadow-hover);
+    border-color: var(--color-primary);
+}
+</style>
 {% endblock %}

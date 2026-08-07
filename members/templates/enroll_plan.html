@@ -43,18 +43,7 @@
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         
-        {% if form.health_certificate %}
-        <p>
-            <label for="id_health_certificate">{{ form.health_certificate.label }}</label>
-            {{ form.health_certificate }}
-            {% if form.health_certificate.help_text %}
-                <span style="color: var(--text-muted); font-size: 12px; margin-top: 4px; display: block;">{{ form.health_certificate.help_text }}</span>
-            {% endif %}
-            {% if form.health_certificate.errors %}
-                <span style="color: var(--accent-red); font-size: 12px; margin-top: 4px; display: block;">{{ form.health_certificate.errors.0 }}</span>
-            {% endif %}
-        </p>
-        {% endif %}
+
 
         <p>
             <label for="id_payment_method">Select Payment Method *</label>
