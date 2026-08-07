@@ -9,12 +9,41 @@ from trainers.models import FitnessTrainer
 class MemberForm(forms.ModelForm):
     class Meta:
         model = Member
-        fields = ['phone', 'date_of_birth', 'gender', 'profile_photo']
+        fields = [
+            'phone',
+            'date_of_birth',
+            'gender',
+            'blood_group',
+            'emergency_contact',
+            'profile_photo'
+        ]
+
         widgets = {
             'phone': forms.TextInput(attrs={'placeholder': 'Phone Number'}),
-            'date_of_birth': forms.DateInput(attrs={'type': 'date', 'placeholder': 'Date of Birth'}),
+            'date_of_birth': forms.DateInput(
+                attrs={'type': 'date'}
+            ),
             'gender': forms.Select(),
+
+            'blood_group': forms.Select(
+                choices=[
+                    ('', 'Select Blood Group'),
+                    ('A+', 'A+'),
+                    ('A-', 'A-'),
+                    ('B+', 'B+'),
+                    ('B-', 'B-'),
+                    ('AB+', 'AB+'),
+                    ('AB-', 'AB-'),
+                    ('O+', 'O+'),
+                    ('O-', 'O-'),
+                ]
+            ),
+
+            'emergency_contact': forms.TextInput(
+                attrs={'placeholder': 'Emergency Contact Number'}
+            ),
         }
+
 
     def clean_phone(self):
         phone = self.cleaned_data.get('phone')
@@ -23,6 +52,19 @@ class MemberForm(forms.ModelForm):
             if not re.match(r'^\+?\d{10,15}$', phone):
                 raise forms.ValidationError("Enter a valid phone number (10 to 15 digits, e.g. +919876543210).")
         return phone
+
+    def clean_emergency_contact(self):
+        emergency_contact = self.cleaned_data.get('emergency_contact')
+
+        if emergency_contact:
+            emergency_contact = emergency_contact.strip()
+
+            if not re.match(r'^\+?\d{10,15}$', emergency_contact):
+                raise forms.ValidationError(
+                    "Enter a valid emergency contact number.")
+
+        return emergency_contact
+    
 
 class EnrollmentForm(forms.Form):
     payment_method = forms.ChoiceField(

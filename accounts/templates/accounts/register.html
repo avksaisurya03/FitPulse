@@ -70,11 +70,37 @@
                 {% endif %}
             </p>
         </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+
+            <p>
+                <label for="id_gender">Gender</label>
+                {{ member_form.gender }}
+                {% if member_form.gender.errors %}
+                    <span style="color: #ef4444; font-size: 12px;">
+                        {{ member_form.gender.errors.0 }}
+                    </span>
+                {% endif %}
+            </p>
+
+            <p>
+                <label for="id_blood_group">Blood Group</label>
+                {{ member_form.blood_group }}
+                {% if member_form.blood_group.errors %}
+                    <span style="color: #ef4444; font-size: 12px;">
+                        {{ member_form.blood_group.errors.0 }}
+                    </span>
+                {% endif %}
+            </p>
+
+        </div>
+
         <p>
-            <label for="id_gender">Gender</label>
-            {{ member_form.gender }}
-            {% if member_form.gender.errors %}
-                <span style="color: #ef4444; font-size: 12px; margin-top: 4px;">{{ member_form.gender.errors.0 }}</span>
+            <label for="id_emergency_contact">Emergency Contact</label>
+            {{ member_form.emergency_contact }}
+            {% if member_form.emergency_contact.errors %}
+                <span style="color: #ef4444; font-size: 12px;">
+                    {{ member_form.emergency_contact.errors.0 }}
+                </span>
             {% endif %}
         </p>
         <p>

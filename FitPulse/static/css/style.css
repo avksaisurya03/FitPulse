@@ -20,7 +20,7 @@
     --color-warning: #f59e0b;         /* Orange */
     --color-warning-hover: #d97706;
     
-    --color-navbar: #1e3a8a;          /* Dark Blue Brand Color for Headings/Text */
+    --color-navbar: #0f766e;          /* Dark Blue Brand Color for Headings/Text */
     --color-navbar-border: #e5e7eb;
     
     --card-bg: #f8f9fa;               /* Light Gray card background */
@@ -183,26 +183,32 @@ body {
 }
 
 /* Stat Cards for Dashboards */
-.stat-card {
-    background-color: var(--card-bg);
-    border: 1px solid var(--card-border);
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: var(--card-shadow);
-    text-align: center;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+.stat-card{
+    background:#ffffff;
+    border:1px solid #e5e7eb;
+    border-radius:15px;
+    padding:24px;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+    text-align:center;
+    transition:.3s;
 }
-
-.stat-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--card-shadow-hover);
+.stat-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 8px 18px rgba(0,0,0,.12);
 }
 
 .stat-card-blue { border-top: 5px solid #2563EB; }
 .stat-card-green { border-top: 5px solid #10B981; }
 .stat-card-orange { border-top: 5px solid #F59E0B; }
 .stat-card-purple { border-top: 5px solid #8B5CF6; }
-.stat-card-red { border-top: 5px solid #EF4444; }
+.stat-card h3{
+    color:#1e3a8a;
+    font-weight:700;
+}
+
+.stat-card p{
+    color:#6b7280;
+}
 .stat-card-teal { border-top: 5px solid #0D9488; }
 
 /* Buttons */
@@ -224,8 +230,9 @@ body {
     color: #ffffff;
 }
 
-.btn-primary:hover {
-    background-color: var(--color-primary-hover);
+.btn-primary:hover{
+    background:#d97706;
+    transform:translateY(-2px);
 }
 
 .btn-secondary {
@@ -244,8 +251,9 @@ body {
     color: #ffffff;
 }
 
-.btn-success:hover {
-    background-color: var(--color-success-hover);
+.btn-success:hover{
+    background:#059669;
+    transform:translateY(-2px);
 }
 
 .btn-danger {
@@ -253,8 +261,9 @@ body {
     color: #ffffff;
 }
 
-.btn-danger:hover {
-    background-color: var(--color-danger-hover);
+.btn-danger:hover{
+    background:#dc2626;
+    transform:translateY(-2px);
 }
 
 /* Horizontal List Cards */
@@ -509,8 +518,8 @@ table tr {
     transition: background-color 0.15s ease;
 }
 
-table tr:hover {
-    background-color: #f3f4f6 !important;
+table tr:hover{
+    background:#eff6ff;
 }
 
 table td {
