@@ -4,6 +4,7 @@ from core.choices.membership import MembershipStatus
 from core.choices.member import FitnessGoal
 from core.models import SoftDeleteModel
 from .managers import MembershipManager
+from core.choices.screening import ScreeningStatus
 
 class Member(SoftDeleteModel):
     GENDER_CHOICES = [
@@ -18,6 +19,9 @@ class Member(SoftDeleteModel):
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, null=True, blank=True)
     join_date = models.DateField(auto_now_add=True)
     profile_photo = models.ImageField(upload_to="members/", blank=True, null=True)
+    fitness_goal = models.CharField(max_length=30, choices=FitnessGoal.choices, null=True, blank=True)
+    blood_group = models.CharField(max_length=5, null=True, blank=True, help_text="e.g., A+, O-, B+")
+    emergency_contact = models.CharField(max_length=15, null=True, blank=True,help_text="Emergency contact")
     
     # Advanced metrics & QR code token
     qr_token = models.CharField(max_length=64, unique=True, null=True, blank=True)
@@ -28,12 +32,10 @@ class Member(SoftDeleteModel):
 
     @property
     def health_certificate(self):
-        from core.choices.screening import ScreeningStatus
-        # Get the latest completed screening's certificate
+        
         screening = self.health_screenings.filter(status=ScreeningStatus.COMPLETED).order_by('-id').first()
         if screening and screening.certificate:
             return screening.certificate
-        # Fallback to any screening's certificate
         screening = self.health_screenings.exclude(certificate='').order_by('-id').first()
         if screening and screening.certificate:
             return screening.certificate
